@@ -33,7 +33,8 @@ function kVal(){return clamp(-sec.getBoundingClientRect().top/TR())}
 // kaydırma ilerlemesi -> adım (0..N-1), geçişten sonra başlar
 function progress(){return clamp((-sec.getBoundingClientRect().top-TR())/span())}
 const secTop=()=>sec.getBoundingClientRect().top+scrollY;
-function goTo(i){scrollTo({top:secTop()+TR()+span()*(i/(N-1)),behavior:reduce?'auto':'smooth'})}
+// adıma git: tarayıcının "smooth" kaydırması yerine kendi yumuşak kaydırmamız (Lenis açıkken tarayıcınınki çalışmıyor)
+function goTo(i){softScroll(secTop()+TR()+span()*(i/(N-1)))}
 // Geçiş (25 Kasım 2026, son hâl): çerçeve evin planından doğar, ev ile Ön Görüşme arasında hiçbir an boşluk ya da solma yok.
 //   k .10–.38 ev dönerken Ev Bölümü'nün zemini yeşilden kreme akar, logo ve menü kremden bordoya (--gk, hero .stage üstünde)
 //   k 0–.40   hero.js evi yumuşakça döndürüp tepeden düz bir dikdörtgen plan yapar (ekranın ortasında büyük)
@@ -114,7 +115,7 @@ function placeStrip(p){const fw=stage.offsetWidth,tw=thumbs[0].offsetWidth,gap=M
   thumbs.forEach((t,k)=>{const d=k-p,x=d*(tw+gap)+clamp(d,-1,1)*E-tw/2+Math.sign(d)*off;t.style.transform='translate('+x.toFixed(1)+'px,-50%)'})}
 let lastTick=performance.now();
 function tick(now){requestAnimationFrame(tick);const fk=Math.min(4,(now-lastTick)/16.7);lastTick=now;
-  const dk=kTarget-kS;if(Math.abs(dk)>.0004)kS+=dk*Math.min(1,.1*fk);else kS=kTarget;applyK(kS);   // geçiş yumuşak izler
+  const dk=kTarget-kS;if(Math.abs(dk)>.0004)kS+=dk*Math.min(1,(AKBAS.lenis?.3:.1)*fk);else kS=kTarget;applyK(kS);   // geçiş yumuşak izler
   const d=target-cur;if(Math.abs(d)>.0005){cur+=d*.12;dirty=true}else if(d!==0){cur=target;dirty=true}
   if(dirty)placeStrip(cur)}
 addEventListener('resize',()=>{dirty=true;measureFrame();lastK=-1;kS=kTarget=kVal();applyK(kS)});

@@ -117,7 +117,7 @@
     const k = Math.min(4, (now - last) / 16.7); last = now;
     const d = yT - yS; if (d === 0) return;
     // geçişin dışında gecikmeye gerek yok (poster normal kayar)
-    if ((yT > TL() && yS > TL()) || (yT < -vh && yS < -vh) || Math.abs(d) < .3) yS = yT; else yS += d * Math.min(1, .2 * k);
+    if ((yT > TL() && yS > TL()) || (yT < -vh && yS < -vh) || Math.abs(d) < .3) yS = yT; else yS += d * Math.min(1, (AKBAS.lenis ? .6 : .2) * k);
     apply(yS);
   }
 
@@ -125,7 +125,7 @@
   // Pencere açıkken sayfa kaymaz; oklarla ya da ← → tuşlarıyla renderlar arasında gezilir. Solma yok: zemin ve render
   // birlikte büyür (zemin render'ın kutusundan ekrana açılır), düğmeler yukarıdan aşağı açılır.
   const ico = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
-  const lb = document.createElement('div'); lb.className = 'glb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Proje görseli');
+  const lb = document.createElement('div'); lb.className = 'glb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Proje görseli'); lb.setAttribute('data-lenis-prevent', '');
   lb.innerHTML = '<div class="glb-bg"></div><img class="glb-img" alt="">' +
     '<button type="button" class="glb-ui glb-close">Kapat' + ico('M5 5l14 14M19 5 5 19') + '</button>' +
     '<button type="button" class="glb-ui glb-nav glb-prev" aria-label="Önceki">' + ico('M15 5l-7 7 7 7') + '</button>' +

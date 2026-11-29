@@ -188,3 +188,7 @@ a{color:inherit}
 /* Süreç → Projeler: başlık, Adım şeridi ve ipucu sola kayıp çekilir; Süreç kartı aşağı iner (--out) */
 .psticky>.phead,.psticky>.pstrip,.psticky>.pscroll{translate:calc(var(--out,0)*-115vw) 0}
 @media (prefers-reduced-motion:reduce){.gt img,.glb-ui{transition:none}}
+/* Lenis yumuşak kaydırma (js/smooth.js) için gereken kurallar */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}

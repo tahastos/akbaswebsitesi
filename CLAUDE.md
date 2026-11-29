@@ -118,6 +118,11 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - `js/process.js`: Süreç Bölümü (kaydırma, Adım şeridi ve altı stüdyo sahnesi). Okunur biçimde yazıldı.
 - Three.js **r128**, cdnjs'den klasik `<script>` ile yükleniyor. ES module kullanılmıyor, böylece `index.html`'e çift tıklayınca (file://) da çalışıyor. Bu yapıyı bozma.
 - `.claude/serve.ps1` ve `.claude/launch.json`: Node gerektirmeyen PowerShell yerel sunucusu, `http://localhost:5500`. Tarayıcı önizlemesi için "site" adlı yapılandırmayla başlatılıyor.
+- `js/smooth.js`: **yumuşak kaydırma, Lenis 1.1.13** (jsDelivr, klasik `<script>`; 30 Kasım 2026'da kullanıcının paylaştığı "siteyi ucuz göstermeyen üç kütüphane" yazısından deneme olarak eklendi). Fare tekerleğini akıcı kaydırmaya çevirir; dokunmatikte ve "hareketi azalt" ayarında kapalı.
+  - `AKBAS.lenis` varsa hero/process/gallery kendi ek yumuşatmalarını hafifletir (iki kat gecikme olmasın).
+  - Tarayıcının `scrollTo({behavior:'smooth'})` komutu Lenis açıkken çalışmaz; programla kaydırmak için process.js `softScroll` kullan (adım yakalama da onu kullanır).
+  - Proje penceresi `data-lenis-prevent` taşır. Geri almak için index.html'deki iki script satırını (lenis.min.js, smooth.js) silmek yeterli.
+  - Aynı yazıdaki GSAP gereksiz bulundu (geçişler zaten kendi kodumuzla). React Bits React ve derleme ister; beğenilen bir efekt olursa düz JS ile yazılır.
 
 ## Ev modeli (`js/hero.js`): mevcut durum
 

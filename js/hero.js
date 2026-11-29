@@ -653,7 +653,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (!visible) return;
   const dt = Math.min(64, now - lastT), k = dt / 16.7; lastT = now;
   const d = target - cur;
-  if (Math.abs(d) > .0008) { cur += d * Math.min(1, .12 * k); dirty = true; if (!dragging && Math.abs(d) > .01) yawOffT *= Math.pow(.95, k); }
+  if (Math.abs(d) > .0008) { cur += d * Math.min(1, (AKBAS.lenis ? .36 : .12) * k); dirty = true; if (!dragging && Math.abs(d) > .01) yawOffT *= Math.pow(.95, k); }
   else if (d !== 0) { cur = target; dirty = true; }
   const dy = yawOffT - yawOff; if (Math.abs(dy) > .01) { yawOff += dy * Math.min(1, .16 * k); dirty = true; }
   const dp = pxT - pxC; if (Math.abs(dp) > .0005) { pxC += dp * .06; dirty = true; }
