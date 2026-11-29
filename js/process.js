@@ -24,7 +24,10 @@ function show(i){if(i===shown)return;const first=shown<0;shown=i;
 // Tek sahne: bölüm Ev Bölümü'nün son kısmının üstüne biner. İlk TR (ekranın 1,4 katı) kaydırma geçiştir. 1,1 / 1,6 / 2,4 denendi; kullanıcı en son "hızlı ama yumuşak" istedi (25 Kasım 2026).
 const ps=sec.querySelector('.psticky');
 const TR=()=>ps.offsetHeight*1.4;
-const span=()=>Math.max(1,sec.offsetHeight-ps.offsetHeight-TR());
+// Son adımdan sonra TAIL kadar (ekranın 1,4 katı) Süreç ekranda sabit kalır: .4 bekleme + 1,0 Projeler girişi (gallery.js).
+// Bu sırada Projeler Bölümü üstüne biner (#projeler margin-top:-200svh) ve Süreç sola kayıp çıkar.
+const TAIL=()=>ps.offsetHeight*1.4;
+const span=()=>Math.max(1,sec.offsetHeight-ps.offsetHeight-TR()-TAIL());
 // geçiş ilerlemesi (0: ev, 1: süreç çerçevesi hazır)
 function kVal(){return clamp(-sec.getBoundingClientRect().top/TR())}
 // kaydırma ilerlemesi -> adım (0..N-1), geçişten sonra başlar
@@ -82,6 +85,8 @@ function snapToStep(){const r=sec.getBoundingClientRect();if(r.top>1||r.bottom<p
   // geçişin ortasında bırakıldıysa: aşağı gidiyorsa ilk adıma, yukarı gidiyorsa evin son hâline otur
   const k=kVal();if(k<.999){if(k<.004)return;base=0;snapping=true;clearTimeout(snapT);
     softScroll(dirY>=0?secTop()+TR():secTop());return}
+  // son adımdan sonraki bekleme ve Projeler geçişi (TAIL): adım yakalama karışmaz, yoksa sayfayı son adıma geri çekerdi
+  if(-r.top>TR()+span()+2){base=N-1;return}
   const raw=progress()*(N-1),d=raw-base;if(Math.abs(d)<.004)return;
   let i;if(d>0){const f=Math.floor(raw);i=raw-f>PUSH?f+1:f}else{const c=Math.ceil(raw);i=c-raw>PUSH?c-1:c}
   i=clamp(i,0,N-1);base=i;if(Math.abs(raw-i)<.004)return;snapping=true;goTo(i);clearTimeout(snapT);snapT=setTimeout(()=>{snapping=false},1500)}
@@ -97,7 +102,7 @@ function softScroll(y){stopSoft();if(reduce){scrollTo(0,y);snapping=false;return
   softRaf=requestAnimationFrame(step)}
 ['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,stopSoft,{passive:true}));
 function onScroll(){const y=scrollY;if(y!==lastY){dirY=y>lastY?1:-1;lastY=y}
-  kTarget=kVal();if(reduce){kS=kTarget;applyK(kS)}const raw=progress()*(N-1);target=magnet(raw);if(reduce)cur=target;show(Math.round(target));dirty=true;
+  kTarget=kVal();if(reduce){kS=kTarget;applyK(kS)}const raw=progress()*(N-1),nt=magnet(raw);if(nt!==target){target=nt;dirty=true}if(reduce)cur=target;show(Math.round(target));
   if(snapping&&kVal()>.999&&Math.abs(raw-base)<.01){snapping=false;clearTimeout(snapT)} // otomatik kaydırma hedefe vardı
   clearTimeout(idleT);if(!snapping)idleT=setTimeout(snapToStep,110)}
 addEventListener('scroll',onScroll,{passive:true});
@@ -408,7 +413,7 @@ function build() {
   let snapped = false, thumbed = false, prNow = 0;
   const prBase = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
   function frame() {
-    requestAnimationFrame(frame); if (!visible) return;
+    requestAnimationFrame(frame); if (!visible || AKBAS.covered) return;   // Projeler renderı ekranı kapladıysa sahne görünmez: çizme
     if (!snapped) { snapped = true; snap(); }
     if (!thumbed) thumbed = makeThumbs();
     // geçişte çerçeve büyükken sahneyi o ölçeğe göre keskin çiz (en fazla 3 kat); çerçeve yerine oturunca normale dön

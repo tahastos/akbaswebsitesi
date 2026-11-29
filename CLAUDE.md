@@ -45,7 +45,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
   - `#hero` 670svh (390svh Ev adımları + 280); hero.js `tot`'u buna göre hesaplar (`stage.offsetHeight * 2.8` = 240svh bindirme + 40svh bekleme).
   - Son Ev adımı (Ev 4) tamamlandıktan sonra, Süreç geçişi başlamadan önce 40svh (~3 fare kaydırması) bekleme payı var. Geçmişi (25 Kasım 2026): bekleme yokken tek kaydırmada iniliyordu; 40 → 25svh denendi; en son kullanıcı "hemen geçişe giriyor, 1 kaydırma uzatalım" dedi ve 40svh'ye çıkarıldı. Değiştirmek için CSS'teki 670'i ve hero.js'teki 2,8'i birlikte değiştir (her 10svh = 0,1).
   - Genel bakış kadrajları aynı gün ~%15 genişletildi. Geniş ekranda model hafifçe aşağıda duruyor (`setViewOffset` −0,04); eskiden üst köşe dev logonun altında kalıyordu.
-  - `#surec` 540svh, `margin-top:-240svh` ve `z-index:3` ile evin üstüne biner.
+  - `#surec` 680svh (son adımdan sonra 1,4 ekranlık `TAIL` Projeler girişi için), `margin-top:-240svh` ve `z-index:3` ile evin üstüne biner.
   - İlk 140svh geçiştir (`applyK`, k 0→1; `TR` = ekranın 1,4 katı, hero.js `transK` de 1,4 kullanır). 1,1 / 1,6 / 2,4 denendi; en son kullanıcı "hızlı ama yumuşak" istedi (25 Kasım 2026). Değiştirmek için hepsini birlikte değiştir: process.js `TR`, hero.js `transK` çarpanı, `#surec` yüksekliği ve margin'i, `#hero` yüksekliği ve hero.js `tot` çarpanı.
   - 25 Kasım 2026'dan beri çerçeve **evin planından doğuyor** (kullanıcının fikri). Son hâli ORYZO'daki gibi: içi boş, kesik çizgili, saydamlık efekti yok.
     - k 0–.38: hero.js evi yumuşakça döndürüp tam tepeye çıkarır (yaw 90, pitch 89,6; smootherstep). k .2–.4 arasında lens daralır ve kamera uzaklaşır (dolly zoom, `FOV` 28 → `FOV_TOP` 8); böylece tepeden görüntü düz bir plan çizimi gibi olur. Kullanıcı sırayı böyle istedi: "önce yumuşakça dönsün, yukarıdan dikdörtgen olsun, sonra kaysın". Plan, uzun kenarı dikey olarak ekranın ortasında büyük görünür; Ev yazısı, Ev kartı ve noktalar çekilir (`--hk`).
@@ -72,9 +72,25 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - `.ptrack` listesi gizli; yalnızca adım adları ve açıklamaları için veri kaynağı.
 - **Süreç adımları:** Süreç 1 Ön Görüşme, Süreç 2 Keşif ve Röleve, Süreç 3 3D Tasarım, Süreç 4 Proje Onayı, Süreç 5 İmalat, Süreç 6 Montaj ve Teslim.
 
-**3. WhatsApp butonu:** sağ altta her zaman duran yeşil buton (`.wa`).
+**3. Projeler Bölümü** (`#projeler`, `js/gallery.js`, 29 Kasım 2026): şirketin bitmiş işlerinin görselleri, **afiş gibi bir grid** (kullanıcının gösterdiği "Mamíferos del Pasado" afişinden). **Proje adı yazılmaz** (kullanıcı: "proje isimlerini yazma"); yalnızca sayfayla ilgili kısa yazılar var.
+- **Proje afişi:** bordo zemin üstünde bir grid (`.gposter`, `.ggrid`). Sayfa normal kayar; kaydırmalı gösteri yok (kullanıcı istemedi).
+  - **Render kareleri** (`.gt`, `<button>`): **her hücrede tek bir render**, kendi en-boy oranında (kırpılmaz, bölünmez). Satırlar tam genişliği doldurur, aynı satırdaki hücreler aynı yükseklikte (gallery.js `layout()`; hedef satır yüksekliği ekran genişliğinin ~%30'u, 260–520 px, satırda 2–3 render). Ekrana girince alttan yukarı perdeyle açılır (`.in`), üstüne gelince hafif yakınlaşır.
+  - **Yazı kareleri** (`.gx`, oranı `data-a`, telefonda `data-am`; telefonda kendi satırında): başlık "Tasarladık, ürettik, teslim ettik.", oda etiketleri (01 Antre, 02 Salon, 03 Mutfak ve yemek, 04 Kahve köşesi, 05 Yatak ve giyinme; üstünde altın kesik çizgi, altın numara + krem ad), üç kısa cümle ve sonda **Afiş butonu** (`.gcta`, "Sıradaki proje sizin eviniz olsun." + altın WhatsApp butonu). `.cta` sınıfını kullanma, Ev Bölümü'ndeki Tasarlayalım butonuyla çakışır.
+  - **Proje penceresi** (`.glb`, popup): render'a tıklanınca render yerinden büyüyerek ekranın ortasına gelir, bordo zemin onunla birlikte render'ın kutusundan ekrana açılır (0,55 sn, solma yok). Sağ üstte **Kapat** butonu (Esc ya da zemine tıklama da kapatır); kapanınca render yerine küçülerek döner. Yanlarda önceki/sonraki okları (← → tuşları), altta "07 / 36" sayacı. Açıkken sayfa kaymaz.
+  - Denenip bırakılanlar (tekrar önerme): kesik çizgili çerçeveler içinde yatay akan şerit ("2. bölümün aynısı olmuş"), tam ekran perdeyle tek tek değişen renderlar ("kaydırmalı bir tasarım istemiyorum"), renderları birden fazla kare hücreye bölen afiş ızgarası (kullanıcı "tek gridde tek render olsun" dedi).
+- **Süreç → Projeler geçişi** (oryzo.ai'deki büyüyen çerçeveden): Montaj ve Teslim'den sonra 40svh bekleme, sonra ekranın 0,8 katı (`T`) boyunca:
+  - s 0–.4: Süreç başlığı, Adım şeridi ve ipucu sola kayıp çıkar, Süreç kartı aşağı iner (`--out`).
+  - s .05–.4: çerçevenin içinde Montaj ve Teslim'in yerini afiş alır, yukarıdan aşağı net bir kenarla (Ön Görüşme perdesiyle aynı dil). Çerçeve artık bir pencere.
+  - s .4–1: pencere ekranı kaplayana dek açılır; kesik çizgili çerçeve (`.gwin`) onunla büyüyüp ekranın dışına çıkar. **İçerik büyümez**, yalnızca pencere açılır (kullanıcı "çerçeve içi dolu şekilde ve yavaş büyüyor" diye eski hâli beğenmedi).
+  - Geçişte afiş ekrana sabit (sticky, altında `T` boyunda `.gtail`), sonra normal kayar. Ortada bırakılırsa yöne göre başa ya da sona oturur (0,45–0,9 sn). Pencere ekranı kaplayınca Süreç sahnesi gizlenir ve çizilmez (`AKBAS.covered`).
+  - `#surec` 680svh (son adımdan sonra `TAIL` = 1,4 ekran sabit; process.js `span` bunu çıkarır ve bu bölgede adım yakalama yapmaz), `#projeler` `margin-top:-200svh`.
+- **Görseller:** Kullanıcının orijinalleri `projeler/` klasöründe (970 MB, 36 dosya) ve **git'e girmez** (`.gitignore`: `/projeler/`). Sitede `img/projeler/p01–p36.jpg` kullanılır: 1800 px uzun kenar, JPEG kalite 80, toplam ~7 MB. Dosya adlarında müşteri isimleri geçtiği için sitede ve depoda sıradan adlar var. Hepsi 3B render, gerçek fotoğraf değil.
+- **Sıra:** bir evin içinde dolaşır gibi: Antre → Salon → Mutfak ve yemek → Kahve köşesi → Yatak odaları ve giyinme. Sıra ve `alt` metinleri `index.html`'de. Yeni görsel eklemek için: orijinali `projeler/`'e koy, aynı ayarlarla küçült (PowerShell + System.Drawing; Node/Python yok), `img/projeler/`'e sıradaki numarayla kaydet, `index.html`'deki listeye `width`/`height` ile ekle (oranına göre hücre boyunu kod kendi seçer).
+- **Performans notu:** Tarayıcıda yan sekmede oryzo.ai açıkken site saniyede 3–5 kareye düşüyordu (ORYZO'nun 3B sahnesi ekran kartını tüketiyor). Takılma şikâyetinde önce bunu sor.
 
-**Henüz yok, eklenince adı burada kesinleşecek:** Portfolyo, İletişim bölümü, Alt bilgi (footer).
+**4. WhatsApp butonu:** sağ altta her zaman duran yeşil buton (`.wa`).
+
+**Henüz yok, eklenince adı burada kesinleşecek:** Hizmetler ve bölgeler, Müşteri yorumları, İletişim bölümü, Alt bilgi (footer). Claude'un önerdiği sıra: Projeler → Hizmetler ve bölgeler → Yorumlar → İletişim ve alt bilgi.
 
 ## Dosya yapısı
 
@@ -159,7 +175,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 ## Açık işler ve notlar
 
-- WhatsApp numarası örnek numara (`905000000000`, `index.html` içinde iki yerde). Gerçek numara kullanıcıdan alınacak.
+- WhatsApp numarası örnek numara (`905000000000`, `index.html` içinde dört yerde: Menü, Tasarlayalım butonu, Afiş butonu ve WhatsApp butonu). Gerçek numara kullanıcıdan alınacak.
 - Sitede henüz menü, iletişim, footer, portfolyo ya da SEO için HTML içerik yok.
 - Depo herkese açık. Gizli bilgi (şifre, kişisel veri) ekleme.
 

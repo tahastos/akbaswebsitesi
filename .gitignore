@@ -2,3 +2,5 @@
 Thumbs.db
 .DS_Store
 .claude/settings.local.json
+# kullanıcının orijinal proje fotoğrafları (çok büyük, yalnızca bu bilgisayarda); sitede img/projeler/ altındaki küçültülmüş kopyalar kullanılır
+/projeler/
