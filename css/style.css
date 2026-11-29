@@ -16,14 +16,13 @@ a{color:inherit}
 /* Ev Bölümü: düz koyu yeşil zemin, soluk krem ızgara, krem yazı.
    Denenip beğenilmeyenler: mavi zemin, altın zemin, kesim matı deseni (cetvel, açı çizgileri); tekrar önerme.
    Ev → Süreç geçişinde (--gk 0→1, process.js) zemin yeşilden kreme, yazı kremden bordoya akar; bir anda kesme yok. */
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;user-select:none;-webkit-user-select:none;
   color:color-mix(in srgb,var(--bordo) calc(var(--gk,0)*100%),var(--krem));
   background:
     linear-gradient(90deg,rgba(244,237,225,.18) 1px,transparent 1px) 0 0/200px 200px,
     linear-gradient(rgba(244,237,225,.18) 1px,transparent 1px) 0 0/200px 200px,
     color-mix(in srgb,var(--krem) calc(var(--gk,0)*100%),var(--yesil))}
-.stage.drag{cursor:grabbing}
-.brand,.menu,.hcard,.hscroll,.caps,.dots,.hhint{z-index:2}
+.brand,.menu,.hcard,.hscroll,.caps,.dots{z-index:2}
 /* Ev → Süreç geçişinde (hero.js --hk) ev yazısı, Ev kartı ve noktalar çekilir; logo ve menü kalır */
 .caps,.hcard,.dots{opacity:calc(1 - var(--hk,0))}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -37,7 +36,7 @@ a{color:inherit}
 /* Menü */
 .menu{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));right:clamp(64px,7vw,96px);display:flex;gap:clamp(14px,2vw,28px)}
 .menu a{font:600 11px/1 var(--f);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
-.menu a:hover,.menu a:focus-visible{border-bottom-color:currentColor;outline:none}
+.menu a:focus-visible{border-bottom-color:currentColor;outline:none}
 
 /* Ev yazıları: sağda, sola yaslı, normal harfli gövde metni */
 .caps{position:absolute;right:clamp(64px,6vw,96px);bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(340px,32vw);display:grid;align-items:end;pointer-events:none}
@@ -61,9 +60,6 @@ a{color:inherit}
 @keyframes drop{50%{transform:translateY(2px)}}
 .stage[data-step="3"] .hscroll{opacity:0}
 
-.hhint{position:absolute;left:50%;top:calc(86px + env(safe-area-inset-top,0px));transform:translate(-50%,-6px);display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22.5px;border:1px solid var(--bordo);background:var(--krem);color:var(--bordo);font:600 10px/1 var(--f);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap}
-.hhint.on{opacity:1;transform:translate(-50%,0)}
-.hhint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* Ev noktaları: sağ kenarda dikey şerit */
 .dots{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;padding:18px 14px;border-radius:12px 0 0 12px;background:var(--krem)}
@@ -148,13 +144,13 @@ a{color:inherit}
 #projeler{position:relative;z-index:4;margin-top:-200vh;margin-top:-200svh}
 .gposter{position:sticky;top:0;background:var(--bordo);color:var(--krem);padding:var(--pad) var(--pad) calc(var(--pad) * 2)}
 .ggrid{position:relative}
-.ggrid>*{position:absolute;box-sizing:border-box}
-.gt{display:block;margin:0;padding:0;border:0;overflow:hidden;background:var(--krem);cursor:zoom-in;font:inherit}
-.gt img{display:block;width:100%;height:100%;object-fit:cover;clip-path:inset(100% 0 0 0);transform:scale(1.08);
-  transition:clip-path 1s cubic-bezier(.65,0,.35,1),transform 1.4s cubic-bezier(.65,0,.35,1)}
-.gt.in img{clip-path:inset(0 0 0 0);transform:none}
-.gt.in:hover img{transform:scale(1.03);transition:transform .6s cubic-bezier(.65,0,.35,1)}
-.gt.now img{transition:none}
+.ggrid>*{position:absolute;box-sizing:border-box;
+  transition:transform .75s cubic-bezier(.22,1.12,.36,1) var(--d,0s),clip-path .6s cubic-bezier(.65,0,.35,1) var(--d,0s)}
+/* masonry girişi: aşağıdan hafif yaylanarak yerine oturur ve alttan yukarı açılır (solma yok) */
+.ggrid>.wait{transform:translate3d(0,var(--dist,80px),0) scale(.96);clip-path:inset(100% 0 0 0)}
+.gt{display:block;margin:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--krem);cursor:zoom-in;font:inherit}
+.gt img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.gt:hover img{transform:scale(1.07)}   /* üzerine gelince yakınlaşır (kullanıcı Projeler'de hover istiyor) */
 .gt:focus-visible{outline:2px solid var(--altin);outline-offset:3px}
 /* yazı hücreleri: bordo zemin, krem yazı */
 .gx{display:flex;flex-direction:column;justify-content:flex-start;padding:calc(var(--cell) * .06) calc(var(--cell) * .02);overflow:hidden}
@@ -187,8 +183,20 @@ a{color:inherit}
 .gwin{position:fixed;left:0;top:0;z-index:5;border:1.5px dashed var(--bordo);pointer-events:none;visibility:hidden}
 /* Süreç → Projeler: başlık, Adım şeridi ve ipucu sola kayıp çekilir; Süreç kartı aşağı iner (--out) */
 .psticky>.phead,.psticky>.pstrip,.psticky>.pscroll{translate:calc(var(--out,0)*-115vw) 0}
-@media (prefers-reduced-motion:reduce){.gt img,.glb-ui{transition:none}}
+@media (prefers-reduced-motion:reduce){.gt img,.glb-ui,.ggrid>*{transition:none}}
 /* Lenis yumuşak kaydırma (js/smooth.js) için gereken kurallar */
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+/* Arka plan (js/molten.js, 30 Kasım 2026): arka planda YALNIZCA hareketli animasyon var (kullanıcı:
+   "arka planda ne varsa kaldır"). Bütün sayfada koyu yeşil zemin (molten.js boyar) üstünde canlı animasyon; bölüm
+   renkleri, ızgara çizgileri ve dolgular kalkar. Koyu zeminde okunsun diye yazılar ve çerçeve çizgileri krem.
+   .molten sınıfını molten.js ekler. */
+#molten{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.molten{--ink:var(--krem);--ink2:var(--krem)}
+.molten .stage{background:none;color:var(--krem)!important}
+.molten .psticky:before{display:none}
+.molten .phead,.molten .phead span{color:var(--krem)}
+.molten .pstage{border-color:rgba(244,237,225,var(--k))}
+.molten .gwin{border-color:var(--krem)}
+.molten .gposter{background:transparent;color:var(--krem)}

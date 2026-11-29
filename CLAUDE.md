@@ -18,7 +18,7 @@ Bu dosya projeyle birlikte her bilgisayara gider. Masaüstü bilgisayarda yapıl
 
 Şirketin web sitesi. Ana sayfanın iki bölümü var:
 
-1. **Giriş (hero):** Kaydırdıkça döşenen 3B bir daire modeli. Kamera oda oda geziyor, ev sürüklenerek yana çevrilebiliyor.
+1. **Giriş (hero):** Kaydırdıkça döşenen 3B bir daire modeli. Kamera bütün evi gösteriyor; fareyle etkileşim yok.
 2. **"Fikirden teslime altı adım" (`#surec`):** Kaydırdıkça ilerleyen, ORYZO tarzı bir carousel içinde ikinci bir 3B sahne. Altı hizmet adımı: Ön Görüşme, Keşif ve Röleve, 3D Tasarım, Proje Onayı, İmalat, Montaj ve Teslim.
 
 Sonraki planlar: ev modelini ve hizmet bölümünü geliştirmeye devam etmek, ardından siteye yeni bölümler eklemek (henüz konuşulmadı; muhtemelen menü, iletişim, portfolyo ve footer).
@@ -35,7 +35,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - **Ev modeli:** 3B daire (`canvas#c`).
 - **Ev yazıları:** alttaki değişen büyük cümleler (`.caps`).
 - **Ev noktaları:** sağdaki 4 nokta (`.dots`).
-- **Çevirme ipucu:** "Evi çevirmek için sürükleyin" yazısı (`.hhint`).
+- **Fare etkileşimi yok (30 Kasım 2026):** Kullanıcı "sitede mouse ile etkileşim halinde hiçbir şey olmasın" dedi. Ev sürüklenerek çevrilmez, fareye göre dönmez; "Evi çevirmek için sürükleyin" ipucu (`.hhint`) silindi. Menüde üzerine gelince değişen bir şey yok; arka planda fare izi yok. **İstisna: Projeler renderlarında hover kalsın** (kullanıcı: "hoverden bahsetmiyordum, portfolyo kısmında hover olsun"). Tıklamalar (bağlantılar, butonlar, Proje penceresi) çalışır. Tekrar fare efekti önerme.
 - **Ev adımları** (kaydırma sırası, `KF` dizisi, 25 Kasım 2026'dan beri 4 adım): Ev 1 Boş ev, Ev 2 Plan (oda adları), Ev 3 Bütün odalar birlikte döşeniyor, Ev 4 Bitmiş ev (akşam ışığı). Eskiden 7 adımdı ve kamera odaları tek tek geziyordu; kullanıcı "çok uzun, tek bir anda birden fazla odayı oluştur" dedi.
 - **Odalar:** Yatak odası, Çalışma odası, Salon, Balkon, Banyo, Mutfak, Antre (koridor) ve Hol (salon kapısının önü).
 - **Tasarlayalım butonu:** Ev 4'teki "Evinizi birlikte tasarlayalım" butonu (`.cta`).
@@ -73,9 +73,12 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - **Süreç adımları:** Süreç 1 Ön Görüşme, Süreç 2 Keşif ve Röleve, Süreç 3 3D Tasarım, Süreç 4 Proje Onayı, Süreç 5 İmalat, Süreç 6 Montaj ve Teslim.
 
 **3. Projeler Bölümü** (`#projeler`, `js/gallery.js`, 29 Kasım 2026): şirketin bitmiş işlerinin görselleri, **afiş gibi bir grid** (kullanıcının gösterdiği "Mamíferos del Pasado" afişinden). **Proje adı yazılmaz** (kullanıcı: "proje isimlerini yazma"); yalnızca sayfayla ilgili kısa yazılar var.
-- **Proje afişi:** bordo zemin üstünde bir grid (`.gposter`, `.ggrid`). Sayfa normal kayar; kaydırmalı gösteri yok (kullanıcı istemedi).
-  - **Render kareleri** (`.gt`, `<button>`): **her hücrede tek bir render**, kendi en-boy oranında (kırpılmaz, bölünmez). Satırlar tam genişliği doldurur, aynı satırdaki hücreler aynı yükseklikte (gallery.js `layout()`; hedef satır yüksekliği ekran genişliğinin ~%30'u, 260–520 px, satırda 2–3 render). Ekrana girince alttan yukarı perdeyle açılır (`.in`), üstüne gelince hafif yakınlaşır.
-  - **Yazı kareleri** (`.gx`, oranı `data-a`, telefonda `data-am`; telefonda kendi satırında): başlık "Tasarladık, ürettik, teslim ettik.", oda etiketleri (01 Antre, 02 Salon, 03 Mutfak ve yemek, 04 Kahve köşesi, 05 Yatak ve giyinme; üstünde altın kesik çizgi, altın numara + krem ad), üç kısa cümle ve sonda **Afiş butonu** (`.gcta`, "Sıradaki proje sizin eviniz olsun." + altın WhatsApp butonu). `.cta` sınıfını kullanma, Ev Bölümü'ndeki Tasarlayalım butonuyla çakışır.
+- **Proje afişi:** bordo zemin üstünde **masonry grid** (`.gposter`, `.ggrid`; 30 Kasım 2026, kullanıcının gösterdiği React Bits "Masonry" bileşeninden düz JS'e uyarlandı). Sayfa normal kayar; kaydırmalı gösteri yok (kullanıcı istemedi).
+  - Eşit genişlikte sütunlar (hedef ~300 px; 1440 px ekranda 4, telefonda 2). Her parça sırayla **en kısa sütuna** yerleşir (gallery.js `layout()`, React Bits'teki `place` ile aynı mantık).
+  - **Render kareleri** (`.gt`, `<button>`, köşe 12px): **her hücrede tek bir render**, kendi en-boy oranında (kırpılmaz, bölünmez; yükseklik = sütun genişliği × oran). Üstüne gelince render %7 yakınlaşır (kullanıcı istedi).
+  - **Giriş hareketi:** ekrana giren parçalar 50 ms arayla, aşağıdan hafif yaylanarak yerine oturur ve alttan yukarı açılır (`.wait`, `--dist`, `--d`). React Bits'teki solma ve bulanıklık bilerek alınmadı (sitenin "saydamlaştırma yok" kuralı); kullanıcı isterse eklenebilir. İlk ekrandakiler geçişte hareket etmesin diye zaten yerinde.
+  - Denenip bırakılan önceki düzen: satırları tam dolduran "justified" grid (her hücrede tek render).
+  - **Yazı kareleri** (`.gx`; genişliği `data-span` sütun, oranı `data-r` = yükseklik/genişlik; telefonda tam genişlik ve `data-rm`): başlık "Tasarladık, ürettik, teslim ettik.", oda etiketleri (01 Antre, 02 Salon, 03 Mutfak ve yemek, 04 Kahve köşesi, 05 Yatak ve giyinme; üstünde altın kesik çizgi, altın numara + krem ad), üç kısa cümle ve sonda **Afiş butonu** (`.gcta`, "Sıradaki proje sizin eviniz olsun." + altın WhatsApp butonu). `.cta` sınıfını kullanma, Ev Bölümü'ndeki Tasarlayalım butonuyla çakışır.
   - **Proje penceresi** (`.glb`, popup): render'a tıklanınca render yerinden büyüyerek ekranın ortasına gelir, bordo zemin onunla birlikte render'ın kutusundan ekrana açılır (0,55 sn, solma yok). Sağ üstte **Kapat** butonu (Esc ya da zemine tıklama da kapatır); kapanınca render yerine küçülerek döner. Yanlarda önceki/sonraki okları (← → tuşları), altta "07 / 36" sayacı. Açıkken sayfa kaymaz.
   - Denenip bırakılanlar (tekrar önerme): kesik çizgili çerçeveler içinde yatay akan şerit ("2. bölümün aynısı olmuş"), tam ekran perdeyle tek tek değişen renderlar ("kaydırmalı bir tasarım istemiyorum"), renderları birden fazla kare hücreye bölen afiş ızgarası (kullanıcı "tek gridde tek render olsun" dedi).
 - **Süreç → Projeler geçişi** (oryzo.ai'deki büyüyen çerçeveden): Montaj ve Teslim'den sonra 40svh bekleme, sonra ekranın 0,8 katı (`T`) boyunca:
@@ -90,18 +93,24 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 **4. WhatsApp butonu:** sağ altta her zaman duran yeşil buton (`.wa`).
 
+**5. Hareketli arka plan** (`js/molten.js`, 30 Kasım 2026): bütün sitenin arka planı, React Bits "Molten Metal". Önce deneme sayfasında (`index.html?deneme`) denendi; kullanıcı aynı gün "bu artık asıl sitemiz" dedi, deneme sayfası kaldırıldı. Arka planda başka hiçbir şey yok (ızgara, bölüm zeminleri kalktı; kullanıcı "arka planda ne varsa kaldır" dedi).
+- Düz WebGL2'ye uyarlandı (shader React Bits'ten; kullanıcı orijinal kodu da gönderdi, birebir aynı). Ayarlar kullanıcının kodundan: scale 7, thickness 1,23, haze ,77, offsetX ,04, opacity ,75, speed ,38. **Renkler kullanıcının gösterdiği görüntüdeki gibi canlı:** nane yeşili #19F59A, sarı #EAB308, en sıcak yer beyaz; koyu mod (lightMode kapalı). Bu, 4 renk kuralının bilinçli bir istisnası (kullanıcı "çok soluk, fotodaki gibi canlı olsun" dedi; önce kurumsal renkler ve açık/orta tonlu zeminler denendi, soluk bulundu).
+- Katmanlar: çok koyu yeşil sayfa zemini (#0B1A14, molten.js boyar) → sabit tuval `#molten` (z-index −1) → bölümler (`.molten` sınıfıyla (molten.js ekler) zeminleri, ızgara ve bölüm renkleri kalkar; yazılar ve çerçeve çizgileri krem). Denenip bırakılan zeminler: krem ("çok açık, kontrast yok"), orta tonlar (adaçayı, gül kurusu, mavi).
+- Fare etkileşimi yok (kullanıcı istedi): iz, tıklama parlaması ve fareye eğilme kapalı. Açılışta 2,4 sn'lik belirme. Çözünürlük en fazla 1,25 kat (hafif kalsın). Ölçüm: ~173 kare/sn, takılma yok.
+- WebGL2 yoksa animasyon çizilmez ama zemin yine aynı koyu yeşil olur.
+
 **Henüz yok, eklenince adı burada kesinleşecek:** Hizmetler ve bölgeler, Müşteri yorumları, İletişim bölümü, Alt bilgi (footer). Claude'un önerdiği sıra: Projeler → Hizmetler ve bölgeler → Yorumlar → İletişim ve alt bilgi.
 
 ## Dosya yapısı
 
-- `index.html`: iskelet ve metinler (hero başlıkları `.caps`, adım noktaları `.dots`, sürükleme ipucu `.hhint`, süreç adımları `.ptrack`).
+- `index.html`: iskelet ve metinler (hero başlıkları `.caps`, adım noktaları `.dots`, süreç adımları `.ptrack`).
 - `css/style.css`: tüm stiller. Renkler `:root` değişkenlerinde.
   - **Görsel dil (24 Kasım 2026):** Kullanıcı Refero Styles'taki ORYZO AI stilini seçti (https://styles.refero.design/style/1f204e95-454a-437e-845b-c1b169d35607).
-  - **Renkler (25 Kasım 2026'da değişti):** ORYZO'nun koyu renkleri bırakıldı; kullanıcı arka planı fazla karanlık buldu. Yerine kurumsal renkler geldi. **Kural: arayüzde bu renkler dışında renk yok.** Türetilmiş ton, renk geçişi (gradient) ya da renkli gölge eklenmez; yalnızca aynı rengin saydamlığı (ızgara çizgileri, geçişteki kararma) kullanılabilir. Değişkenler `style.css` başında:
+  - **Renkler (25 Kasım 2026'da değişti):** ORYZO'nun koyu renkleri bırakıldı; kullanıcı arka planı fazla karanlık buldu. Yerine kurumsal renkler geldi. **Kural: arayüzde bu renkler dışında renk yok.** (Tek istisna: hareketli arka plandaki nane yeşili ve sarı, bkz. 5. Hareketli arka plan.) Türetilmiş ton, renk geçişi (gradient) ya da renkli gölge eklenmez; yalnızca aynı rengin saydamlığı (ızgara çizgileri, geçişteki kararma) kullanılabilir. Değişkenler `style.css` başında:
     - Bordo `#5A0E27` (Pantone 7421 C): yazılar (krem zeminde), Ev kartı, Süreç kartı, çerçeve, WhatsApp butonu.
     - Altın `#D39D3F` (Pantone 7563 C): küçük etiketler ("EV 01 / 04", adım numaraları), Tasarlayalım butonu, seçili Ev noktası, kesikli ayraçlar.
     - Krem `#F4EDE1` (4. renk, Claude önerdi, kullanıcı kabul etti): Süreç Bölümü zemini, bordo/yeşil üstündeki yazılar, Ev noktaları şeridi.
-    - Yeşil `#1E3B2F`: Ev Bölümü zemini, üstünde soluk krem ızgara. Ev Bölümü'ndeki yazılar krem.
+    - Yeşil `#1E3B2F`: eskiden Ev Bölümü zemini (üstünde krem ızgara). 30 Kasım 2026'dan beri bütün sitenin zemini hareketli arka plan (çok koyu yeşil `#0B1A14` üstünde); yazılar ve çerçeve çizgileri krem.
     - Mavi `#75B7E5` (Pantone 2915 C): kurumsal renk ama şu an arayüzde kullanılmıyor. Kullanıcı bunu biliyor; bir yere koymayı önerebilirsin.
   - Renk seçim süreci: dört palet denendi (bordo-adaçayı-krem; kırmızı-bej-yeşil; bordo-kum-krem-buz mavisi; bordo-mavi-altın + krem), dördüncüsü seçildi. Ev Bölümü zemini için mavi, altın ve kesim matı deseni (cetvel, açı çizgileri, şablonlar) denendi, hiçbiri beğenilmedi; tekrar önerme.
   - 3B sahnelerin içi (evdeki eşyalar, Süreç stüdyo fonları, figürler, ölçü etiketleri) hâlâ eski renklerde. Kullanıcıya bunları da 4 renge çevirmek soruldu, henüz karar vermedi.
@@ -137,6 +146,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - **Bütün kapı boşlukları 1,0 m.**
 - Arkadaki iki dış duvar (z=0 ve x=0) tam boy ve pencereli. Diğer bütün duvarlar mimari kesit gibi `LOW` (1,05 m) yüksekliğinde kesik, üstlerinde koyu bir kapak var. Bu kararın sebebi: kamera odaların içine bakabilsin, site ağırlaşmasın.
 - Kaydırma 4 adım: boş ev → kuşbakışı plan (oda adları ve m² etiketleri) → bütün odalar birlikte döşeniyor → akşam ışığında bitmiş ev ve Tasarlayalım butonu. Kamera hep bütün evi gösteriyor; oda oda tur yok. Kamera pozları `KF` dizisinde (yaw ve pitch derece cinsinden, `rx`/`ry` kadraj yarı genişlikleri).
+- **Evin tamamı her ekranda görünür** (30 Kasım 2026; kullanıcı geniş ekranda evin alt kısmının kesildiğini gördü): `placeCamera` evin dış hattını ekrana izdüşürür, üstte %9, altta %11, yanlarda %5 pay kalacak şekilde gerekirse kamerayı uzaklaştırır ve modeli dikeyde içeri kaydırır. `KF` kadrajları yalnızca bir alt sınır; taşan ekranda otomatik uzaklaşır.
 - Eşyalar `reg(nesne, başlangıç, bitiş, mod)` ile kayıtlı, kaydırma değerine göre sahneye giriyor (`drop`, `grow`, `pop`). Kodda zamanlar hâlâ eski oda turu birimleriyle yazılı (mutfak 1.2–2.2, salon 2.2–3.2, yatak 3.2–4.2, banyo/çalışma/antre 4.2–5.2). `FURNISH()` bunları Ev 3'e (t 1.1–2.15) sıkıştırır: her oda kendi sırasını korur, odalar .09 arayla başlar. Böylece ev tek seferde, hafif bir dalgayla dolar. Yeni eşya eklerken o odanın eski aralığında bir zaman vermek yeterli.
 - Mobil: dikey ekranda kadraj ve açı otomatik ayarlanıyor. Kaydırma ilerlemesi sticky sahne yüksekliğine göre hesaplanıyor, adres çubuğu atlamalarından etkilenmiyor.
 
@@ -144,7 +154,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 - Mantıklı bir plan: antre ve koridor olmalı.
 - Salon ve mutfak ayrı odalar olsun. Salonda TV ünitesi, bir koltuk ve iki berjer; yemek masası mutfakta.
-- Kamera oda oda gezsin, ev elle çevrilebilsin, mobilde senkron düzgün olsun, site yorulmasın.
+- Kamera oda oda gezsin, mobilde senkron düzgün olsun, site yorulmasın.
 - 24 Kasım 2026 istekleri:
   - Ev büyütüldü; mutfak L tezgâhlı (sol duvar + banyo duvarı boyunca alçak tezgâh), çalışma odası büyük, içinde iki kitaplık.
   - Yatak 180×200 (eskiden 160×200); diğer eşyalar standart ölçüde.

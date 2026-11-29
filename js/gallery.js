@@ -1,7 +1,7 @@
-/* 3. Projeler Bölümü (#projeler): afiş gibi bir grid. Kaydırmalı gösteri yok; sayfa normal kayar.
-   Grid: bordo zemin üstünde her hücrede tek bir render, kendi oranında (kırpılmaz, bölünmez). Satırlar tam genişliği
-   doldurur; hücre boyları renderlara göre hesaplanır. Yazı hücreleri sırayla araya girer (oranları data-a, telefonda data-am).
-   Renderlar ekrana girince alttan yukarı açılır (perde), solma yok. Tıklanınca büyüyerek açılır (Proje penceresi), Kapat ile kapanır.
+/* 3. Projeler Bölümü (#projeler): masonry grid (React Bits "Masonry"dan uyarlandı). Kaydırmalı gösteri yok; sayfa normal kayar.
+   Bordo zemin üstünde eşit genişlikte sütunlar; her render kendi oranında (kırpılmaz) en kısa sütuna yerleşir. Yazı
+   hücreleri sırayla araya girer (data-span, data-r; telefonda data-rm). Parçalar ekrana girince sırayla aşağıdan yaylanarak
+   gelir ve alttan açılır (solma yok). Render tıklanınca büyüyerek açılır (Proje penceresi), Kapat ile kapanır.
 
    Süreç → Projeler geçişi (ekranın T katı kaydırma, ORYZO'daki büyüyen çerçeveden uyarlandı):
      s 0–.40   Süreç başlığı, Adım şeridi ve ipucu sola kayıp çıkar, Süreç kartı aşağı iner (--out)
@@ -19,57 +19,56 @@
   const sm = x => x * x * x * (x * (x * 6 - 15) + 10);   // smootherstep
   const T = .8;                                           // geçiş uzunluğu (ekran katı)
 
-  // ---- grid yerleşimi ----
-  // Her hücrede tek bir render, kendi en-boy oranında (kırpılmaz). Hücreler satır satır dizilir; her satırdaki hücreler
-  // aynı yükseklikte olur ve satır genişliği tam doldurur (ölçek renderlara göre ayarlanır). Hedef satır yüksekliği büyük:
-  // geniş ekranda ekranın ~%30'u kadar, böylece satırda 2–3 render olur. Yazı hücrelerinin de kendi oranı var (data-a).
-  // Telefonda yazı hücreleri kendi satırında durur.
-  const aspect = el => el.classList.contains('gt')
-    ? el.querySelector('img').getAttribute('width') / el.querySelector('img').getAttribute('height')
-    : (+(narrowNow && el.dataset.am || el.dataset.a) || 1);
-  let laidW = 0, narrowNow = false;
+  // ---- grid yerleşimi: masonry (React Bits "Masonry" bileşeninden uyarlandı, 30 Kasım 2026) ----
+  // Sütunlar eşit genişlikte (~300 px hedef; geniş ekranda 4, dar ekranda 2). Her parça sırayla en kısa sütuna yerleşir;
+  // render kendi oranında, kırpılmadan (yükseklik = genişlik × oran). Yazı hücrelerinin oranı data-r (yükseklik/genişlik),
+  // genişliği data-span sütun; telefonda (2 sütun) yazılar tam genişlik ve data-rm oranında.
+  const ratio = (el, narrow) => el.classList.contains('gt')
+    ? el.querySelector('img').getAttribute('height') / el.querySelector('img').getAttribute('width')
+    : +((narrow && el.dataset.rm) || el.dataset.r) || .5;
+  let laidW = 0;
   function layout() {
-    const w = poster.clientWidth, narrow = w < 700; narrowNow = narrow;
+    const w = poster.clientWidth, narrow = w < 700;
     const pad = Math.round(clamp(w * .03, 16, 40)), gap = narrow ? 8 : 12, W = w - 2 * pad;
-    const H = narrow ? W * .56 : clamp(w * .3, 260, 520);
+    const count = Math.max(2, Math.floor((W + gap) / (300 + gap))), size = (W - gap * (count - 1)) / count;
     const ps = poster.style;
-    ps.setProperty('--pad', pad + 'px'); ps.setProperty('--cell', Math.round(narrow ? W * .45 : H * .62) + 'px');
+    ps.setProperty('--pad', pad + 'px'); ps.setProperty('--cell', Math.round(narrow ? W * .45 : clamp(size * .9, 200, 330)) + 'px');
     if (w === laidW) return; laidW = w;
-    let y = 0, row = [];
-    const place = (list, h) => { let x = 0; list.forEach(el => { const cw = aspect(el) * h;
-      Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: cw.toFixed(1) + 'px', height: h.toFixed(1) + 'px' }); x += cw + gap; });
-      y += h + gap; };
-    const flush = last => { if (!row.length) return; const sumA = row.reduce((s, el) => s + aspect(el), 0);
-      let h = (W - (row.length - 1) * gap) / sumA; if (last) h = Math.min(h, H); place(row, h); row = []; };
+    const heights = new Array(count).fill(0);
     items.forEach(el => {
-      if (narrow && !el.classList.contains('gt')) { flush(false); row = [el]; flush(false); return; }
-      row.push(el);
-      const sumA = row.reduce((s, e) => s + aspect(e), 0);
-      if (sumA * H + (row.length - 1) * gap >= W) flush(false);
+      const text = !el.classList.contains('gt');
+      const span = text && narrow ? count : Math.min(count, +el.dataset.span || 1);
+      let col = 0, top = Infinity;   // en kısa sütun grubu (eşitlikte soldaki)
+      for (let s = 0; s <= count - span; s++) { let y = 0; for (let k = s; k < s + span; k++) y = Math.max(y, heights[k]); if (y < top - .5) { top = y; col = s; } }
+      const cw = size * span + gap * (span - 1), ch = Math.max(1, cw * ratio(el, narrow));
+      for (let k = col; k < col + span; k++) heights[k] = top + ch + gap;
+      Object.assign(el.style, { left: (col * (size + gap)).toFixed(1) + 'px', top: top.toFixed(1) + 'px', width: cw.toFixed(1) + 'px', height: ch.toFixed(1) + 'px' });
+      el.style.setProperty('--dist', Math.round(60 + Math.min(ch, 280) * .35) + 'px');
     });
-    flush(true);
-    grid.style.height = Math.round(y - gap) + 'px';
+    grid.style.height = Math.round(Math.max(...heights) - gap) + 'px';
   }
 
-  // ---- renderlar ekrana girince perde gibi açılır ----
+  // ---- giriş hareketi: ekrana giren parçalar sırayla (50 ms arayla) aşağıdan yaylanarak yerine oturur ve
+  // alttan yukarı açılır (solma ya da bulanıklık yok, sitenin kuralı) ----
   const tiles = items.filter(el => el.classList.contains('gt'));
-  const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => {
+    es.filter(e => e.isIntersecting).map(e => e.target)
+      .sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft)
+      .forEach((el, rank) => { el.style.setProperty('--d', (rank * .05).toFixed(2) + 's'); el.classList.remove('wait'); io.unobserve(el); });
+  }, { rootMargin: '0px 0px -6% 0px' }) : null;
 
   // ---- geçiş ----
   let vw = 0, vh = 0, yS = 0, yT = 0, last = performance.now(), dirY = 1, lastY = scrollY, state = '';
+  let revealed = false;
   const TL = () => T * vh;
   function measure() {
     vw = innerWidth; vh = document.documentElement.clientHeight;
     layout(); tail.style.height = Math.round(TL()) + 'px';
     yT = yS = -sec.getBoundingClientRect().top;
-    // ilk ekrandaki renderlar geçişte zaten açık dursun (pencere açılırken içerik hareket etmesin)
-    tiles.forEach(t => { if (!t.classList.contains('in') && t.offsetTop < vh) { t.classList.add('in', 'now'); } else if (io && !t.classList.contains('in')) io.observe(t); });
-    if (!io) tiles.forEach(t => t.classList.add('in'));
-    requestAnimationFrame(() => tiles.forEach(t => t.classList.remove('now')));
+    // ilk ekrandakiler geçişte zaten yerinde dursun (pencere açılırken içerik hareket etmesin); diğerleri ekrana girince gelir
+    if (!revealed) { revealed = true; if (io) items.forEach(el => { if (el.offsetTop < vh * .9) return; el.classList.add('wait'); io.observe(el); }); }
   }
-  function setState(s) { if (s === state) return; state = s;
+  function setState(s) { if (s === state) return; state = s; poster.classList.toggle('done', s === 'done');
     poster.style.visibility = s === 'before' ? 'hidden' : '';
     if (s !== 'open') poster.style.clipPath = s === 'done' ? '' : 'inset(0 0 100% 0)';
   }
@@ -86,15 +85,18 @@
     const Bw = Tp + (B - Tp) * wipe;                         // perde: üstten aşağı
     const pr = poster.getBoundingClientRect();
     poster.style.clipPath = 'inset(' + (Tp - pr.top).toFixed(1) + 'px ' + (pr.right - R).toFixed(1) + 'px ' + (pr.bottom - Bw).toFixed(1) + 'px ' + (L - pr.left).toFixed(1) + 'px)';
-    // kesik çizgili çerçeve: perde bitince Süreç çerçevesinin yerini alır ve pencereyle büyür
-    const showWin = g > 0;
+    // Montaj ve Teslim perdenin altında kalan kısmında görünür, üstü silinir (afişin zemini saydamsa da, deneme sayfası,
+    // sahne afişin arkasından görünmesin)
+    const showWin = g > 0, wiping = wipe > 0 && !showWin;
     hideStage(showWin);
-    win.style.visibility = showWin ? 'visible' : 'hidden';
-    if (showWin) { const p = 9; win.style.transform = 'translate(' + (L - p).toFixed(1) + 'px,' + (Tp - p).toFixed(1) + 'px)';
+    if (pstage) { const sr = pstage.getBoundingClientRect(); pstage.style.clipPath = wiping ? 'inset(' + Math.max(0, Bw - sr.top).toFixed(1) + 'px 0 0 0)' : ''; }
+    // kesik çizgili çerçeve: perde başlayınca Süreç çerçevesinin yerini alır ve pencereyle büyür
+    win.style.visibility = showWin || wiping ? 'visible' : 'hidden';
+    if (showWin || wiping) { const p = 9; win.style.transform = 'translate(' + (L - p).toFixed(1) + 'px,' + (Tp - p).toFixed(1) + 'px)';
       win.style.width = (R - L + 2 * p).toFixed(1) + 'px'; win.style.height = (B - Tp + 2 * p).toFixed(1) + 'px'; }
   }
   let stageHidden = false;
-  function hideStage(h) { if (h === stageHidden) return; stageHidden = h; AKBAS.covered = h; if (pstage) pstage.style.visibility = h ? 'hidden' : ''; }
+  function hideStage(h) { if (pstage && !h) pstage.style.clipPath = ''; if (h === stageHidden) return; stageHidden = h; AKBAS.covered = h; if (pstage) pstage.style.visibility = h ? 'hidden' : ''; }
 
   // ---- kaydırma: geçiş kaydırmayı yumuşak bir gecikmeyle izler; ortada bırakılırsa yöne göre oturur ----
   let idleT = 0, softRaf = 0;

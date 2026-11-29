@@ -1,5 +1,5 @@
 /* Akbaş Design: hero 3D apartment.
-   Scrolling furnishes a 2+1 flat room by room while the camera tours it; drag sideways to turn the house.
+   Scrolling furnishes a 2+1 flat room by room while the camera tours it. No mouse interaction (the house does not follow the pointer or turn by dragging).
    Plan (metres, x → east, z → south/front):
      The footprint is one rectangle, 0–15.0 × 0–11.6 (25 Kasım 2026: the living room was extended forward to fill the old L).
      Bedroom 0–5.0 × 0–5.0 | Study 5.0–8.4 × 0–3.8 | Living 8.4–15.0 × 0–11.6 plus the reading nook 6.6–8.4 × 7.4–11.6
@@ -12,17 +12,16 @@
 (function () {
 const { clamp, e3, ss, M, B, BX, Cy, Sp, sh, canvasTex, makeRnd, makeRenderer, prefersReducedMotion, isCoarsePointer } = AKBAS;
 const reduce = prefersReducedMotion();
-const hero = document.getElementById('hero'), stage = hero.querySelector('.stage'), cv = document.getElementById('c'), hint = hero.querySelector('.hhint');
+const hero = document.getElementById('hero'), stage = hero.querySelector('.stage'), cv = document.getElementById('c');
 const caps = [...hero.querySelectorAll('.caps>div')], dots = [...hero.querySelectorAll('.dots i')];
 const LAST = caps.length - 1, stepNo = hero.querySelector('.hcard b');
-let shown = -1, dragged = false;
+let shown = -1;
 const setIdx = i => {
   if (i === shown) return; shown = i;
   stage.dataset.step = i;
   if (stepNo) stepNo.textContent = String(i + 1).padStart(2, '0');
   caps.forEach((e, k) => e.classList.toggle('on', k === i));
   dots.forEach((e, k) => e.classList.toggle('on', k === i));
-  if (hint) hint.classList.toggle('on', i === LAST && !dragged);
 };
 if (reduce) hero.style.height = '100svh';
 if (typeof THREE === 'undefined') { setIdx(LAST); return; }
@@ -574,6 +573,19 @@ function placeCamera(t, yawOff, kT) {
   let dist = Math.max(ry / tanV, rx * (portrait ? .84 : 1) / (tanV * aspect));
   // dikey ekranda model yazıların üstüne kalkar; geniş ekranda hafifçe aşağı iner ki üst köşe dev logonun altında kalmasın
   let ox = 0, oy = ch * (portrait ? .08 : -.04);
+  // Evin tamamı her ekranda görünsün (30 Kasım 2026, kullanıcı: "evin alt kısmı tam gözükmüyor"): evin dış hattı ekrana
+  // izdüşürülür; üstte %9, altta %11, yanlarda %5 pay kalacak şekilde gerekirse kamera uzaklaşır ve model dikeyde kaydırılır.
+  if (cw && ch) {
+    const top = ch * .09, bot = ch * .89, side = cw * .05;
+    for (let n = 0; n < 2; n++) {
+      setPose(tgt, yaw, pitch, dist, ox, oy, FOV);
+      const b = planBox(), sf = Math.min((bot - top) / (b.y1 - b.y0), (cw - 2 * side) / (b.x1 - b.x0));
+      if (sf < 1) dist /= sf;
+    }
+    setPose(tgt, yaw, pitch, dist, ox, oy, FOV);
+    const b = planBox();
+    if (b.y1 > bot) oy += b.y1 - bot; else if (b.y0 < top) oy -= top - b.y0;   // taşan tarafı içeri al
+  }
   // Transition: swing to the top-down pose that fits the plan's outline exactly inside the frame rectangle
   // process.js publishes (AKBAS.frame), so the dashed frame is drawn on the plan's edge and shrinks together with it.
   // In order, so it reads as one calm move: first the house turns and rises to a top-down view (k 0–.38),
@@ -606,13 +618,12 @@ function update(t) {
   wallMat.color.lerpColors(cC, cW, w2); hemi.color.lerpColors(hC, hW, wk); hemi.intensity = .35 - .1 * wk; sun.color.lerpColors(sC, sW, wk); sun.intensity = .9 - .3 * wk;
   ledM.emissiveIntensity = wk * 1.6; backM.emissiveIntensity = wk * .9; bulbM.emissiveIntensity = .05 + wk * 1.5; splash.forEach(m => m.emissiveIntensity = wk * .28);
   glowMats.forEach(m => m.opacity = wk * m.userData.k); winGlow.color.lerpColors(gC, gW, wk); warm.forEach(l => l.intensity = wk * l.userData.k);
-  placeCamera(t, yawOff + pxC * 6, kT);
+  placeCamera(t, 0, kT);   // fareyle etkileşim yok (30 Kasım 2026): ev fareye göre dönmez, sürüklenerek çevrilmez
   // during the transition the Ev overlays (caption, card, dots, scroll hint) step aside; logo and menu stay
   stage.style.setProperty('--hk', ss(kT, 0, .2).toFixed(3));
-  if (hint && kT > .01) hint.classList.remove('on');
   setIdx(Math.min(LAST, Math.round(t)));
 }
-let cur = reduce ? LAST : 0, target = cur, kT = 0, houseHidden = false, dirty = true, visible = true, pxT = 0, pxC = 0, yawOff = 0, yawOffT = 0, lastT = performance.now(), slow = 0, cnt = 0, cw = 0, ch = 0;
+let cur = reduce ? LAST : 0, target = cur, kT = 0, houseHidden = false, dirty = true, visible = true, lastT = performance.now(), slow = 0, cnt = 0, cw = 0, ch = 0;
 function resize(force) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (!force && w === cw && h === ch)) return; cw = w; ch = h;
   R.setSize(w, h, false); aspect = w / h; cam.aspect = aspect;
@@ -626,37 +637,15 @@ function calc() {
 }
 addEventListener('scroll', calc, { passive: true });
 addEventListener('resize', () => { resize(); calc(); });
-if (!coarse) addEventListener('pointermove', e => { pxT = e.clientX / innerWidth - .5; }, { passive: true });
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) dirty = true; }).observe(hero);
 
-/* ---------- drag sideways to turn the house (vertical swipes keep scrolling the page) ---------- */
-let pid = null, sx = 0, sy = 0, decided = false, dragging = false, startOff = 0;
-stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('a,button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  pid = e.pointerId; sx = e.clientX; sy = e.clientY; decided = false; dragging = false; startOff = yawOffT;
-});
-stage.addEventListener('pointermove', e => {
-  if (e.pointerId !== pid) return;
-  const dx = e.clientX - sx, dy = e.clientY - sy;
-  if (!decided) {
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-    decided = true; dragging = Math.abs(dx) > Math.abs(dy);
-    if (dragging) { try { stage.setPointerCapture(pid); } catch (_) {} stage.classList.add('drag'); if (!dragged) { dragged = true; if (hint) hint.classList.remove('on'); } }
-  }
-  if (!dragging) return;
-  yawOffT = clamp(startOff - dx / Math.max(320, stage.clientWidth) * 110, -42, 42); dirty = true;
-});
-const endDrag = e => { if (e.pointerId !== pid) return; pid = null; if (dragging) { dragging = false; stage.classList.remove('drag'); } };
-stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
 
 function frame(now) {
   requestAnimationFrame(frame); if (!visible) return;
   const dt = Math.min(64, now - lastT), k = dt / 16.7; lastT = now;
   const d = target - cur;
-  if (Math.abs(d) > .0008) { cur += d * Math.min(1, (AKBAS.lenis ? .36 : .12) * k); dirty = true; if (!dragging && Math.abs(d) > .01) yawOffT *= Math.pow(.95, k); }
+  if (Math.abs(d) > .0008) { cur += d * Math.min(1, (AKBAS.lenis ? .36 : .12) * k); dirty = true; }
   else if (d !== 0) { cur = target; dirty = true; }
-  const dy = yawOffT - yawOff; if (Math.abs(dy) > .01) { yawOff += dy * Math.min(1, .16 * k); dirty = true; }
-  const dp = pxT - pxC; if (Math.abs(dp) > .0005) { pxC += dp * .06; dirty = true; }
   // transition value comes already smoothed from process.js (AKBAS.kT), so the camera never jumps with the wheel
   const kk = AKBAS.kT !== undefined ? AKBAS.kT : transK(); if (Math.abs(kk - kT) > .0002) { kT = kk; dirty = true; }
   // at k .54 the krem curtain has wiped the house out of the frame (process.js KW): from then on
