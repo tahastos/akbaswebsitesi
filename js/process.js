@@ -24,17 +24,18 @@ function show(i){if(i===shown)return;const first=shown<0;shown=i;
 // Tek sahne: bölüm Ev Bölümü'nün son kısmının üstüne biner. İlk TR (ekranın 1,4 katı) kaydırma geçiştir. 1,1 / 1,6 / 2,4 denendi; kullanıcı en son "hızlı ama yumuşak" istedi (25 Kasım 2026).
 const ps=sec.querySelector('.psticky');
 const TR=()=>ps.offsetHeight*1.4;
-// Son adımdan sonra TAIL kadar (ekranın 1,4 katı) Süreç ekranda sabit kalır: .4 bekleme + 1,0 Projeler girişi (gallery.js).
-// Bu sırada Projeler Bölümü üstüne biner (#projeler margin-top:-200svh) ve Süreç sola kayıp çıkar.
-const TAIL=()=>ps.offsetHeight*1.4;
+// Son adımdan sonra TAIL kadar (ekranın 0,45 katı) Süreç ekranda sabit kalır: ,05 bekleme + ,4 Projeler girişi (gallery.js T).
+// 30 Kasım 2026: 1,4 idi (,4 + 1,0; sonra ,8); kullanıcı "Montaj ve Teslim'den sonra çok kaydırmak gerekiyor" dedi.
+// Bu sırada Projeler Bölümü üstüne biner (#projeler margin-top:-140svh = -(1 + TAIL - ,05)) ve Süreç sola kayıp çıkar.
+const TAIL=()=>ps.offsetHeight*.45;
 const span=()=>Math.max(1,sec.offsetHeight-ps.offsetHeight-TR()-TAIL());
 // geçiş ilerlemesi (0: ev, 1: süreç çerçevesi hazır)
 function kVal(){return clamp(-sec.getBoundingClientRect().top/TR())}
 // kaydırma ilerlemesi -> adım (0..N-1), geçişten sonra başlar
 function progress(){return clamp((-sec.getBoundingClientRect().top-TR())/span())}
 const secTop=()=>sec.getBoundingClientRect().top+scrollY;
-// adıma git: tarayıcının "smooth" kaydırması yerine kendi yumuşak kaydırmamız (Lenis açıkken tarayıcınınki çalışmıyor)
-function goTo(i){softScroll(secTop()+TR()+span()*(i/(N-1)))}
+// adıma git (menüdeki Süreç bağlantısı, Adım şeridi, ok tuşları): yumuşak kaydırma, aşağıdaki goStep
+function goTo(i){goStep(i)}
 // Geçiş (25 Kasım 2026, son hâl): çerçeve evin planından doğar, ev ile Ön Görüşme arasında hiçbir an boşluk ya da solma yok.
 //   k .10–.38 ev dönerken Ev Bölümü'nün zemini yeşilden kreme akar, logo ve menü kremden bordoya (--gk, hero .stage üstünde)
 //   k 0–.40   hero.js evi yumuşakça döndürüp tepeden düz bir dikdörtgen plan yapar (ekranın ortasında büyük)
@@ -75,37 +76,68 @@ function applyK(k){if(Math.abs(k-lastK)<.0003)return;lastK=k;AKBAS.kT=k;
   // hero.js evin planını bu dikdörtgene oturtur: çerçevenin genişliği, planın oranında yüksekliği (ekran koordinatında)
   AKBAS.frame={cx,cy,w:fw*s,h:fw*s/pa}}
 let uiK=0,sharp=1;
-// Mıknatıs: her adımın çevresinde sahne tam ortada durur, geçiş yalnızca adımların arasındaki dar bölgede olur.
+// Mıknatıs: her adımın çevresinde sahne tam ortada durur, geçiş yalnızca adımların arasındaki bölgede olur.
 const HOLD=.08;
 function magnet(raw){const i=Math.floor(raw),t=raw-i;if(i>=N-1)return N-1;
   const u=clamp((t-HOLD)/(1-2*HOLD));return i+u*u*(3-2*u)}
-// Kaydırma durunca adıma otur. Yöne bakar: o yöne birazcık (%10) kaydırmak bir sonraki adıma geçmeye yeter.
-const PUSH=.1;
-let idleT=0,snapping=false,base=0,lastY=scrollY,dirY=0;
-function snapToStep(){const r=sec.getBoundingClientRect();if(r.top>1||r.bottom<ps.offsetHeight-1){base=Math.round(progress()*(N-1));return} // bölüm ekrana sabit değilse karışma
-  // geçişin ortasında bırakıldıysa: aşağı gidiyorsa ilk adıma, yukarı gidiyorsa evin son hâline otur
-  const k=kVal();if(k<.999){if(k<.004)return;base=0;snapping=true;clearTimeout(snapT);
-    softScroll(dirY>=0?secTop()+TR():secTop());return}
-  // son adımdan sonraki bekleme ve Projeler geçişi (TAIL): adım yakalama karışmaz, yoksa sayfayı son adıma geri çekerdi
-  if(-r.top>TR()+span()+2){base=N-1;return}
-  const raw=progress()*(N-1),d=raw-base;if(Math.abs(d)<.004)return;
-  let i;if(d>0){const f=Math.floor(raw);i=raw-f>PUSH?f+1:f}else{const c=Math.ceil(raw);i=c-raw>PUSH?c-1:c}
-  i=clamp(i,0,N-1);base=i;if(Math.abs(raw-i)<.004)return;snapping=true;goTo(i);clearTimeout(snapT);snapT=setTimeout(()=>{snapping=false},1500)}
-let snapT=0;
-// Geçişte otomatik kaydırma: tarayıcının hızlı "smooth" kaydırması yerine yavaş başlayıp yavaş biten kendi animasyonumuz.
-// Süre mesafeye göre ~0,7–1,4 sn (tam geçiş ≈1,2 sn; kullanıcı "hızlı ama yumuşak" istedi, 2,7 sn uzun geldi). Kullanıcı tekerleğe, ekrana ya da klavyeye dokunursa hemen durur.
-let softRaf=0;
-function stopSoft(){if(softRaf){cancelAnimationFrame(softRaf);softRaf=0;snapping=false}}
-function softScroll(y){stopSoft();if(reduce){scrollTo(0,y);snapping=false;return}
-  const y0=scrollY,dy=y-y0,dur=clamp(Math.abs(dy)/ps.offsetHeight*850,700,1400),t0=performance.now();
-  const step=now=>{const p=clamp((now-t0)/dur),e=p*p*p*(p*(p*6-15)+10);scrollTo(0,y0+dy*e);  // smootherstep
-    if(p<1)softRaf=requestAnimationFrame(step);else{softRaf=0;snapping=false}};
+
+// ---- Süreç adımları: BİR HAMLE = BİR ADIM (30 Kasım 2026) ----
+// Kullanıcı: "kaydırdığım anda diğer adıma geçsin, soft bir şekilde snaplesin; yarıda kalmasın; telefonda 2'şer atlamasın".
+// Adımların bölgesinde (geçiş bitti, son adımdan önce) tekerlek ve parmak sayfayı doğrudan kaydırmaz: her hamle bir
+// sonraki (ya da önceki) adıma 0,75 sn'lik yumuşak bir kaydırma başlatır. Hamlenin devamı (touchpad/tekerlek ataleti,
+// parmağın sürmesi) yok sayılır; yeni adım için hamle bitmeli (160 ms sessizlik ya da parmağı kaldırmak).
+// İlk adımdan yukarı ve son adımdan aşağı hamlede sayfa normal kayar (Ev'e dönüş, Projeler'e geçiş).
+// Bölgeye ataletle girilirse (ör. hızlı fırlatma) sayfa kenardaki adımda durdurulur; bir hamlede en fazla bir adım geçilir.
+const STEP_MS=750;
+let lastY=scrollY,dirY=0,softRaf=0,animating=false,idleT=0,prevZone='',held=0,touching=false;
+const stepY=i=>secTop()+TR()+span()*(i/(N-1));
+const rawStep=()=>progress()*(N-1);
+function zoneState(){const top=-sec.getBoundingClientRect().top;return top<TR()-1?'above':top>TR()+span()+1?'below':'zone'}
+const lenisJump=y=>{if(AKBAS.lenis)AKBAS.lenis.scrollTo(y,{immediate:true,force:true});else scrollTo(0,y)};
+function stopSoft(){if(softRaf){cancelAnimationFrame(softRaf);softRaf=0}animating=false}
+function softScroll(y,dur){stopSoft();lenisJump(scrollY);if(reduce){scrollTo(0,y);return}
+  const y0=scrollY,dy=y-y0,t0=performance.now();dur=dur||clamp(Math.abs(dy)/ps.offsetHeight*850,700,1400);animating=true;
+  const step=now=>{const p=clamp((now-t0)/dur),e=p*p*p*(p*(p*6-15)+10);scrollTo(0,y0+dy*e);   // smootherstep
+    if(p<1)softRaf=requestAnimationFrame(step);else{softRaf=0;animating=false;lenisJump(scrollY)}};
   softRaf=requestAnimationFrame(step)}
-['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,stopSoft,{passive:true}));
+function goStep(i){i=clamp(i,0,N-1);held=i;softScroll(stepY(i),STEP_MS)}
+const nextFrom=dir=>{const raw=rawStep();return dir>0?Math.floor(raw+.02)+1:Math.ceil(raw-.02)-1};
+const inSteps=()=>zoneState()==='zone'&&kVal()>=.999;
+['wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!inSteps())stopSoft()},{passive:true}));   // bölge dışında kullanıcı tekerleği alırsa
+// tekerlek / touchpad
+let lastWheel=0,lastInput=-1e9;
+addEventListener('wheel',e=>{
+  const now=performance.now(),gap=now-lastWheel;lastWheel=lastInput=now;   // hamle sessizliği bölge dışındaki olaylarla da ölçülür
+  if(!inSteps())return;
+  const dir=Math.sign(e.deltaY);if(!dir)return;
+
+  const t=nextFrom(dir);
+  if(!animating&&(t<0||t>N-1))return;                       // kenar: sayfa normal devam eder
+  e.preventDefault();e.stopImmediatePropagation();          // Lenis ve tarayıcı kaydırmasın
+  if(animating||gap<160)return;                             // aynı hamlenin devamı
+  goStep(t)
+},{passive:false,capture:true});
+// parmak
+let tY=0,fired=false;
+addEventListener('touchstart',e=>{touching=inSteps();fired=false;tY=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(!touching)return;const dy=tY-e.touches[0].clientY;
+  if(!fired){if(Math.abs(dy)<12){e.preventDefault();return}
+    const t=nextFrom(Math.sign(dy));if(!animating&&(t<0||t>N-1)){touching=false;return}   // kenar: sayfa normal kayar
+    fired=true;if(!animating)goStep(t)}
+  e.preventDefault()},{passive:false});
+['touchend','touchcancel'].forEach(ev=>addEventListener(ev,()=>{touching=false;lastInput=performance.now()},{passive:true}));
 function onScroll(){const y=scrollY;if(y!==lastY){dirY=y>lastY?1:-1;lastY=y}
-  kTarget=kVal();if(reduce){kS=kTarget;applyK(kS)}const raw=progress()*(N-1),nt=magnet(raw);if(nt!==target){target=nt;dirty=true}if(reduce)cur=target;show(Math.round(target));
-  if(snapping&&kVal()>.999&&Math.abs(raw-base)<.01){snapping=false;clearTimeout(snapT)} // otomatik kaydırma hedefe vardı
-  clearTimeout(idleT);if(!snapping)idleT=setTimeout(snapToStep,110)}
+  kTarget=kVal();if(reduce){kS=kTarget;applyK(kS)}const raw=rawStep(),nt=magnet(raw);if(nt!==target){target=nt;dirty=true}if(reduce)cur=target;show(Math.round(target));
+  const z=zoneState();
+  // yalnızca kullanıcının hamlesinden hemen sonra (atalet); kaydırma çubuğu ya da bağlantıyla gidişlere karışmaz
+  if(z==='zone'&&!animating&&!touching&&performance.now()-lastInput<1000){
+    if(prevZone&&prevZone!=='zone'){held=prevZone==='above'?0:N-1;lenisJump(stepY(held))}   // ataletle girildi: kenar adımda dur (Lenis'in kalan hareketi de durur)
+    else if(raw>held+1.001)lenisJump(stepY(held+1));else if(raw<held-1.001)lenisJump(stepY(held-1));          // bir seferde en fazla bir adım
+  }
+  prevZone=z;
+  // yarıda kaldıysa (kaydırma çubuğu, klavye, atalet): kısa bir sessizlikten sonra gidilen yöndeki adıma yumuşakça oturur
+  clearTimeout(idleT);idleT=setTimeout(()=>{if(animating||touching||!inSteps())return;const r=rawStep(),n=Math.round(r);
+    if(Math.abs(r-n)<.01){held=n;return}goStep(dirY>=0?Math.ceil(r):Math.floor(r))},180)}
 addEventListener('scroll',onScroll,{passive:true});
 stage.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){goTo(clamp(Math.round(target)+1,0,N-1));e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){goTo(clamp(Math.round(target)-1,0,N-1));e.preventDefault()}});
 

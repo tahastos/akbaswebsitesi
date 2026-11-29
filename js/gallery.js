@@ -17,7 +17,7 @@
   const pstage = surec && surec.querySelector('.pstage'), pcv = pstage && pstage.querySelector('canvas'), ss = surec ? surec.style : null;
   const items = [...grid.children];
   const sm = x => x * x * x * (x * (x * 6 - 15) + 10);   // smootherstep
-  const T = .8;                                           // geçiş uzunluğu (ekran katı)
+  const T = .4;                                           // geçiş uzunluğu (ekran katı; 30 Kasım 2026: ,8 → ,4, kullanıcı kısaltmak istedi)
 
   // ---- grid yerleşimi: masonry (React Bits "Masonry" bileşeninden uyarlandı, 30 Kasım 2026) ----
   // Sütunlar eşit genişlikte (~300 px hedef; geniş ekranda 4, dar ekranda 2). Her parça sırayla en kısa sütuna yerleşir;
@@ -106,7 +106,8 @@
     const step = now => { const p = clamp((now - t0) / dur); scrollTo(0, y0 + dy * sm(p)); softRaf = p < 1 ? requestAnimationFrame(step) : 0; };
     softRaf = requestAnimationFrame(step); }
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, stopSoft, { passive: true }));
-  function settle() { if (softRaf) return; const s = yT / TL(); if (s <= .02 || s >= .98) return;
+  // geçişin ortasında kendiliğinden oturma yok (kullanıcı otomatik kaydırma istemiyor); settle() yalnızca bilgi için duruyor
+  function settle() { return; const s = yT / TL(); if (s <= .02 || s >= .98) return;
     softScroll((dirY >= 0 ? TL() : 0) - yT); }
   addEventListener('scroll', () => {
     const y = scrollY; if (y !== lastY) { dirY = y > lastY ? 1 : -1; lastY = y; }

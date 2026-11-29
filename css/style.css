@@ -73,7 +73,7 @@ a{color:inherit}
 
 /* Süreç Bölümü: ORYZO tarzı kaydırmalı carousel. Bölüm ekrana sabitlenir, kaydırdıkça adımlar ilerler. */
 /* Tek sahne: Süreç Bölümü, Ev Bölümü'nün son 240svh'sinin üstüne biner. İlk 140svh geçiştir: çerçeve evin planından doğar (process.js applyK). */
-#surec{position:relative;z-index:3;height:680vh;height:680svh;margin-top:-240vh;margin-top:-240svh;--k:0;--bgk:0;--ik:0;--ui:0;--wp:0;--fsx:1;--fsy:1;--fx:0px;--fy:0px}
+#surec{position:relative;z-index:3;height:765vh;height:765svh;margin-top:-240vh;margin-top:-240svh;--k:0;--bgk:0;--ik:0;--ui:0;--wp:0;--fsx:1;--fsy:1;--fx:0px;--fy:0px}
 .psticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none}
 .psticky.live{pointer-events:auto}
 .psticky:before{content:"";position:absolute;inset:0;opacity:var(--bgk);background:var(--krem)}
@@ -141,7 +141,7 @@ a{color:inherit}
    Bordo zemin üstünde her hücrede tek bir render, kendi oranında; satırlar tam genişliği doldurur (gallery.js hesaplar).
    Bazı hücrelerde sayfayla ilgili kısa yazılar. Proje adı yazılmaz. Render tıklanınca Proje penceresinde büyür.
    Giriş: Montaj ve Teslim çerçevesi bir pencereye dönüşür; içinden afiş görünür ve pencere ekranı kaplayana dek açılır. */
-#projeler{position:relative;z-index:4;margin-top:-200vh;margin-top:-200svh}
+#projeler{position:relative;z-index:4;margin-top:-140vh;margin-top:-140svh}
 .gposter{position:sticky;top:0;background:var(--bordo);color:var(--krem);padding:var(--pad) var(--pad) calc(var(--pad) * 2)}
 .ggrid{position:relative}
 .ggrid>*{position:absolute;box-sizing:border-box;
