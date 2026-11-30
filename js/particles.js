@@ -1,7 +1,7 @@
 /* Sitenin arka planı (1 Aralık 2026'dan beri): "Particles" (React Bits, MIT + Commons Clause), "bokeh" ayarlarıyla düz WebGL2'ye uyarlandı.
    Kullanıcı önceki Molten Metal arka planını "çok göz yoruyor" dedi; önizlemede bunu beğenip asıl siteye aldı.
-   Zemin rengi (#0B1A14) ve saydam bölümler molten.js'ten gelir; eski Molten Metal animasyonu yalnızca ?arka=molten ile görünür.
-   Bokeh ayarları: 260 parça, renkler #ffd9a8 #ff9e7a #ffffff, boy 140, ışıltı ,9, alan derinliği 1,1 (yakındakiler bulanık),
+   Zemin rengi (#123F36, zümrüt) ve saydam bölümler molten.js'ten gelir; eski Molten Metal animasyonu yalnızca ?arka=molten ile görünür.
+   Bokeh ayarları: 260 parça, renkler altın #C49A45, fildişi #E8DCC4, beyaz (bağlantıda #ffd9a8 #ff9e7a #ffffff idi), boy 140, ışıltı ,9, alan derinliği 1,1 (yakındakiler bulanık),
    hız ,1, hafif dönüş, pırıltı ,3, açılışta 1,8 sn'de belirme. Fare etkileşimi yok (sitenin kuralı): fareye kayma ve tıklama dalgası kapalı. */
 (function () {
   { const a = new URLSearchParams(location.search).get('arka'); if (a && a !== 'particles') return; }   // asıl arka plan; ?arka=molten ile eskisi önizlenir
@@ -11,7 +11,11 @@
   if (!gl) return;
   const reduce = AKBAS.prefersReducedMotion();
   const S = { count: 260, spread: 10, size: 140, randomness: 1, speed: .1, glow: .9, twinkle: .3, dof: 1.1, camera: 20,
-    colors: ['#ffd9a8', '#ff9e7a', '#ffffff'], opacity: 1 };
+    colors: ['#C49A45', '#E8DCC4', '#ffffff'], opacity: 1 };   // Zümrüt ve Altın paleti: altın, fildişi, beyaz (bağlantıdaki şeftali/mercan yerine, 1 Aralık 2026)
+  // önizleme ?palet=1: arka plan ışıkları kurumsal renklere yakın (altın, krem, beyaz)
+  if (new URLSearchParams(location.search).get('palet')) S.colors = ['#D39D3F', '#F4EDE1', '#ffffff'];
+  // önizleme ?tema=zemin,kart,vurgu,yazı: ışıklar o paletin vurgu ve yazı rengiyle beyaz
+  { const t = (new URLSearchParams(location.search).get('tema') || '').split(',').filter(h => /^[0-9a-f]{6}$/i.test(h)); if (t.length === 4) S.colors = ['#' + t[2], '#' + t[3], '#ffffff']; }
 
   const VS = `#version 300 es
 precision highp float;

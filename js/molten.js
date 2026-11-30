@@ -6,7 +6,7 @@
    Katmanlar: çok koyu yeşil sayfa zemini (#0B1A14) → bu tuval → bölümler (zeminleri saydam, ızgara ve bölüm renkleri yok). */
 (function () {
   document.documentElement.classList.add('molten');
-  document.body.style.backgroundColor = "#0B1A14";   // zemin, WebGL2 yoksa da (animasyon olmadan) aynı koyu yeşil
+  document.body.style.backgroundColor = "#123F36";   // zemin: zümrüt (1 Aralık 2026, "Zümrüt ve Altın" paleti; eskiden #0B1A14). WebGL2 yoksa da aynı
   // zemin rengi ve saydam bölümler (.molten sınıfı) her zaman bu dosyadan gelir
   if (new URLSearchParams(location.search).get('arka') !== 'molten') return;   // 1 Aralık 2026'dan beri asıl arka plan Particles (js/particles.js); bu animasyon yalnızca ?arka=molten ile görünür
   const cv = document.createElement('canvas'); cv.id = 'molten'; cv.setAttribute('aria-hidden', 'true');

@@ -1,11 +1,12 @@
-/* Stil: ORYZO düzeni (Refero Styles + oryzo.ai) + kullanıcının kurumsal renkleri (25 Kasım 2026).
-   Arayüzde yalnızca bu renkler var; türetilmiş ton, renk geçişi ya da renkli gölge yok:
-     Bordo #5A0E27 (Pantone 7421 C)  yazı, kartlar, butonlar
-     Altın #D39D3F (Pantone 7563 C)  küçük vurgular, Tasarlayalım butonu
-     Krem  #F4EDE1 (4. renk, Claude önerisi)  Süreç zemini, koyu zemin üstündeki yazı
-     Yeşil #1E3B2F  Ev Bölümü zemini (kullanıcı mavi ve altın zemini denedikten sonra seçti)
-     Mavi  #75B7E5 (Pantone 2915 C)  kurumsal renk; şu an arayüzde kullanılmıyor */
-:root{--bordo:#5a0e27;--mavi:#75b7e5;--altin:#d39d3f;--krem:#f4ede1;--yesil:#1e3b2f;
+/* Stil: ORYZO düzeni (Refero Styles + oryzo.ai). Renk paleti 1 Aralık 2026'dan beri "Zümrüt ve Altın" (Colorhunt;
+   kullanıcı önizlemedeki dört palet arasından seçti). Türetilmiş ton, renk geçişi ya da renkli gölge yok.
+   Değişken adları eski (bordo/altın/krem) kaldı, görevleri aynı:
+     --bordo  #2A6B5C  yüzey: kartlar, WhatsApp butonu (eskiden bordo #5A0E27)
+     --altin  #C49A45  vurgu: küçük etiketler, numaralar, butonlar, ince çizgiler (eskiden altın #D39D3F)
+     --krem   #E8DCC4  yazı ve açık yüzeyler: başlıklar, metinler, Süreç çerçevesi içi (eskiden krem #F4EDE1)
+     Sayfa zemini #123F36 (zümrüt), molten.js boyar (eskiden #0B1A14)
+     Eski kurumsal renkler (bordo #5A0E27, altın #D39D3F, krem #F4EDE1, yeşil #1E3B2F, mavi #75B7E5) artık arayüzde yok. */
+:root{--bordo:#2a6b5c;--mavi:#75b7e5;--altin:#c49a45;--krem:#e8dcc4;--yesil:#123f36;
   --ink:var(--bordo);--ink2:var(--bordo);--bg1:var(--krem);--bg2:var(--krem);--card:var(--bordo);--bark:var(--bordo);--line:var(--bordo);--drift:var(--bordo);
   --ember:var(--altin);--brass:var(--ember);--f:Chillax,system-ui,sans-serif;color-scheme:light;box-sizing:border-box}
 *{box-sizing:border-box}
@@ -19,7 +20,7 @@ a{color:inherit}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;user-select:none;-webkit-user-select:none;
   color:color-mix(in srgb,var(--bordo) calc(var(--gk,0)*100%),var(--krem));
   background:
-    linear-gradient(90deg,rgba(244,237,225,.18) 1px,transparent 1px) 0 0/200px 200px,
+    linear-gradient(90deg,rgba(232,220,196,.18) 1px,transparent 1px) 0 0/200px 200px,
     linear-gradient(rgba(244,237,225,.18) 1px,transparent 1px) 0 0/200px 200px,
     color-mix(in srgb,var(--krem) calc(var(--gk,0)*100%),var(--yesil))}
 .brand,.menu,.hcard,.hscroll,.caps,.dots{z-index:2}
@@ -87,7 +88,7 @@ a{color:inherit}
 /* Çerçeve geçişte evin planının hattında doğar (--fsx/--fsy: planın oranından 3:4'e, --fx/--fy: ekran ortasından yerine).
    ORYZO'daki gibi: kalın kenar yok, yalnızca bordo kesik çizgi; çizgiyle görsel arasında ince boşluk. Geçişte içi boş (--ik 0). */
 .pstage{position:absolute;z-index:2;left:50%;top:48%;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(var(--fsx),var(--fsy));width:min(40vw,64svh);aspect-ratio:3/4;padding:9px;
-  border:1.5px dashed rgba(90,14,39,var(--k));outline:none;will-change:transform}
+  border:1.5px dashed rgba(42,107,92,var(--k));outline:none;will-change:transform}
 .pstage:focus-visible{border-color:var(--ember)}
 /* krem perde: çerçeve doğunca ev içeriden yukarıdan aşağı, net bir kenarla silinir (--wp 0→1); saydamlık yok */
 .pstage:before{content:"";position:absolute;inset:0;background:var(--krem);clip-path:inset(0 0 calc((1 - var(--wp))*100%) 0)}  /* sahnenin arkasındaki krem iç boşluk, sahneyle birlikte iner */
@@ -197,6 +198,7 @@ html.lenis,html.lenis body{height:auto}
 .molten .stage{background:none;color:var(--krem)!important}
 .molten .psticky:before{display:none}
 .molten .phead,.molten .phead span{color:var(--krem)}
-.molten .pstage{border-color:rgba(244,237,225,var(--k))}
+.molten .pstage{border-color:rgba(232,220,196,var(--k))}
+.hcard,.wa{box-shadow:inset 0 0 0 1px var(--altin)}   /* yeşil kartlar zümrüt zeminde belirgin olsun: ince altın kenar */
 .molten .gwin{border-color:var(--krem)}
 .molten .gposter{background:transparent;color:var(--krem)}
