@@ -29,7 +29,8 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 **1. Ev Bölümü** (`#hero`, `js/hero.js`): sayfanın en başı, kaydırdıkça döşenen 3B daire.
 - **Logo:** sol üstteki "AKBAŞ DESIGN" yazısı ve üstündeki küçük satır (`.brand`). Ev 1'de dev, sonra küçülür.
-- **Menü:** sağ üstteki Ev / Süreç / İletişim bağlantıları (`.menu`). İletişim şimdilik WhatsApp'a gidiyor.
+- **Menü** (`.menu`, 1 Aralık 2026): HAKKIMIZDA · NELER YAPIYORUZ · PROJELER · İLETİŞİM (kullanıcı "ben sadece şunu istiyorum" dedi; açılır menü yok). `<body>`'nin doğrudan çocuğu, ekrana sabit (`position:fixed`, z-index 6); sayfanın her yerinde sağ üstte görünür (eskiden Ev Bölümü'nün içindeydi, Projeler'de kayboluyordu). Yazı 20px (kullanıcı iki kez "çok küçük" dedi); telefonda altta tek satır, 12px. Ev 1'de dev logo menüyle çakışmasın diye masaüstünde 72px'ten başlar, kaydırınca yerine kayar.
+  - Hakkımızda → sayfanın başı (Hakkımızda bölümü henüz yok); Neler Yapıyoruz → Süreç'in ilk adımı (process.js `goTo(0)`); Projeler → Projeler bölümünün tam açılmış hâli (gallery.js, geçişin sonuna yumuşak kaydırma); İletişim → WhatsApp (İletişim bölümü henüz yok). Bölümler eklenince bağlantıları onlara yönlendir.
 - **Ev kartı:** sol alttaki yarı saydam kart, "Ev 01 / 04" sayacı içinde (`.hcard`).
 - **Kaydırma ipucu:** alt ortadaki "Kaydırarak devam edin" (`.hscroll`).
 - **Ev modeli:** 3B daire (`canvas#c`).
@@ -192,7 +193,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 ## Açık işler ve notlar
 
-- WhatsApp numarası örnek numara (`905000000000`, `index.html` içinde dört yerde: Menü, Tasarlayalım butonu, Afiş butonu ve WhatsApp butonu). Gerçek numara kullanıcıdan alınacak.
+- WhatsApp numarası örnek numara (`905000000000`, `index.html` içinde dört yerde: Menüdeki İletişim, Tasarlayalım butonu, Afiş butonu ve WhatsApp butonu). Gerçek numara kullanıcıdan alınacak.
 - Sitede henüz menü, iletişim, footer, portfolyo ya da SEO için HTML içerik yok.
 - Depo herkese açık. Gizli bilgi (şifre, kişisel veri) ekleme.
 

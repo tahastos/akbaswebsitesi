@@ -647,7 +647,7 @@ function frame(now) {
   if (Math.abs(d) > .0008) { cur += d * Math.min(1, (AKBAS.lenis ? .36 : .12) * k); dirty = true; }
   else if (d !== 0) { cur = target; dirty = true; }
   // transition value comes already smoothed from process.js (AKBAS.kT), so the camera never jumps with the wheel
-  const kk = AKBAS.kT !== undefined ? AKBAS.kT : transK(); if (Math.abs(kk - kT) > .0002) { kT = kk; dirty = true; }
+  const kk = AKBAS.kT !== undefined ? AKBAS.kT : transK(); if (Math.abs(kk - kT) > .0002) { kT = kk; dirty = true; stage.style.setProperty('--hk', ss(kT, 0, .2).toFixed(3)); }   // ev gizliyken de (hızlı menü atlamasında) Ev yazıları ve kartı yarıda kalmasın
   // at k .54 the krem curtain has wiped the house out of the frame (process.js KW): from then on
   // the house canvas is hidden and not drawn at all
   const hide = kT >= .54;

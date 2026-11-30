@@ -115,6 +115,11 @@
     clearTimeout(idleT); idleT = setTimeout(settle, 140);
   }, { passive: true });
   addEventListener('resize', () => { measure(); apply(yS); });
+  // menü bağlantıları: "Projeler" geçişin sonuna (afiş tam açık), "#hero" sayfanın başına yumuşakça gider
+  // (tarayıcının kendi atlaması geçişin başında, afiş görünmezken dururdu)
+  const glide = y => { if (AKBAS.lenis) AKBAS.lenis.scrollTo(y, { duration: 1.4, force: true }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
+  document.querySelectorAll('a[href="#projeler"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(sec.getBoundingClientRect().top + scrollY + TL() + 2); }));
+  document.querySelectorAll('a[href="#hero"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(0); }));
   function tick(now) {
     requestAnimationFrame(tick);
     const k = Math.min(4, (now - last) / 16.7); last = now;
