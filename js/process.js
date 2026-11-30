@@ -223,7 +223,7 @@ function build() {
   const labT = {};
   function labTex(t, dk) {
     const key = (dk ? 'd' : 'l') + t; if (labT[key]) return labT[key];
-    const c = document.createElement('canvas'), k = c.getContext('2d'), f = '600 44px Outfit,system-ui,sans-serif'; k.font = f;
+    const c = document.createElement('canvas'), k = c.getContext('2d'), f = '700 44px Chillax,system-ui,sans-serif'; k.font = f;
     const w = Math.max(110, Math.ceil(k.measureText(t).width) + 56), h = 84, r = 40; c.width = w; c.height = h;
     k.beginPath(); k.moveTo(r + 2, 2); k.arcTo(w - 2, 2, w - 2, h - 2, r); k.arcTo(w - 2, h - 2, 2, h - 2, r); k.arcTo(2, h - 2, 2, 2, r); k.arcTo(2, 2, w - 2, 2, r); k.closePath();
     k.fillStyle = dk ? '#100904' : '#ffedd7'; k.fill(); k.lineWidth = 3; k.strokeStyle = dk ? 'rgba(255,237,215,.55)' : 'rgba(16,9,4,.25)'; k.stroke();

@@ -7,7 +7,7 @@
      Mavi  #75B7E5 (Pantone 2915 C)  kurumsal renk; şu an arayüzde kullanılmıyor */
 :root{--bordo:#5a0e27;--mavi:#75b7e5;--altin:#d39d3f;--krem:#f4ede1;--yesil:#1e3b2f;
   --ink:var(--bordo);--ink2:var(--bordo);--bg1:var(--krem);--bg2:var(--krem);--card:var(--bordo);--bark:var(--bordo);--line:var(--bordo);--drift:var(--bordo);
-  --ember:var(--altin);--brass:var(--ember);--f:Outfit,"Halyard Display",system-ui,sans-serif;color-scheme:light;box-sizing:border-box}
+  --ember:var(--altin);--brass:var(--ember);--f:Chillax,system-ui,sans-serif;color-scheme:light;box-sizing:border-box}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg2);color:var(--ink);font:400 16px/1.45 var(--f)}
 a{color:inherit}
@@ -118,7 +118,7 @@ a{color:inherit}
 
 @media (max-width:700px){
   .menu{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));left:16px;right:auto}
-  .stage[data-step="0"] .brand{font-size:clamp(40px,13vw,64px)}
+  .stage[data-step="0"] .brand{font-size:clamp(36px,12vw,64px)}
   .hcard,.hscroll{display:none}
   .caps{left:16px;right:52px;top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:auto}
   .caps p{font-size:19px}
