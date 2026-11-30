@@ -29,13 +29,19 @@ a{color:inherit}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* Logo: ilk adımda dev, sonra küçülüp sol üste yerleşir */
-.brand{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));left:clamp(16px,3vw,40px);margin:0;font:700 clamp(46px,9vw,136px)/.86 var(--f);letter-spacing:-.015em;text-transform:uppercase;transform-origin:0 0;transition:font-size .6s cubic-bezier(.2,.7,.2,1),top .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.brand{position:fixed;z-index:6;color:var(--krem);cursor:pointer;top:calc(20px + env(safe-area-inset-top,0px));left:clamp(16px,3vw,40px);margin:0;font:700 clamp(46px,9vw,136px)/.86 var(--f);letter-spacing:-.015em;text-transform:uppercase;transform-origin:0 0;transition:font-size .6s cubic-bezier(.2,.7,.2,1),top .6s cubic-bezier(.2,.7,.2,1)}
 .brand span{display:block;margin:0 0 .9em .2em;font:600 11px/1 var(--f);letter-spacing:.02em;text-transform:uppercase;transition:opacity .4s}
-.stage:not([data-step="0"]) .brand{font-size:clamp(22px,2.2vw,30px)}
+html:not([data-bas]) .brand{font-size:clamp(22px,2.2vw,30px)}
 /* Menü (1 Aralık 2026): sayfanın her yerinde sağ üstte sabit; büyük yazılı (kullanıcı iki kez "çok küçük" dedi). Ev 1'de dev logo
    menüyle çakışmasın diye menünün altından başlar, kaydırınca yerine kayar. */
-@media (min-width:701px){.stage[data-step="0"] .brand{top:calc(72px + env(safe-area-inset-top,0px))}}
-.stage:not([data-step="0"]) .brand span{opacity:0;height:0;margin:0}
+@media (min-width:701px){html[data-bas] .brand{top:calc(72px + env(safe-area-inset-top,0px))}}
+html:not([data-bas]) .brand span{opacity:0;height:0;margin:0}
+/* Logo (1 Aralık 2026): Ev Bölümü dışına alındı, sayfanın her yerinde sol üstte (kullanıcı "hiçbir zaman kaybolmasın" dedi).
+   Dev hâli yalnızca sayfanın en başında (html[data-bas], hero.js yazar). Tıklayınca sayfanın başına döner.
+   Menü ve logonun arkasında zemin yok (kullanıcı kesinlikle istemiyor); açık renderların üstünde okunsun diye harflerin
+   çevresinde zümrüt zeminin kendi renginden yumuşak bir hale (aynı rengin saydamlığı). */
+.menu a,.brand{text-shadow:0 0 14px rgba(18,63,54,.95),0 0 4px rgba(18,63,54,.9),0 1px 2px rgba(18,63,54,.8)}
+.brand:focus-visible{outline:2px solid var(--altin);outline-offset:4px}
 
 /* Menü */
 .menu{position:fixed;z-index:6;color:var(--krem);top:calc(22px + env(safe-area-inset-top,0px));right:clamp(64px,7vw,96px);display:flex;gap:clamp(18px,2.4vw,36px)}
@@ -123,7 +129,7 @@ a{color:inherit}
 @media (max-width:700px){
   .menu{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));left:16px;right:auto;gap:12px}
   .menu a{font-size:12px;letter-spacing:.02em;white-space:nowrap}
-  .stage[data-step="0"] .brand{font-size:clamp(36px,12vw,64px)}
+  html[data-bas] .brand{font-size:clamp(36px,12vw,64px)}
   .hcard,.hscroll{display:none}
   .caps{left:16px;right:52px;top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:auto}
   .caps p{font-size:19px}

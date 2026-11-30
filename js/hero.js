@@ -18,7 +18,7 @@ const LAST = caps.length - 1, stepNo = hero.querySelector('.hcard b');
 let shown = -1;
 const setIdx = i => {
   if (i === shown) return; shown = i;
-  stage.dataset.step = i;
+  stage.dataset.step = i; document.documentElement.dataset.step = i;   // html üstünde de: Ev Bölümü dışına taşınan parçalar (logo) aynı adıma göre şekil alsın
   if (stepNo) stepNo.textContent = String(i + 1).padStart(2, '0');
   caps.forEach((e, k) => e.classList.toggle('on', k === i));
   dots.forEach((e, k) => e.classList.toggle('on', k === i));
@@ -634,9 +634,15 @@ function calc() {
   // sonra geçiş başlar (240svh bindirme + 40svh bekleme = 2,8). #hero yüksekliği CSS'te buna göre 670svh (= 390 + 280).
   const r = hero.getBoundingClientRect(), tot = Math.max(1, hero.offsetHeight - stage.offsetHeight * 2.8);
   target = reduce ? LAST : clamp(-r.top / tot) * LAST; if (Math.abs(target - cur) > .0008) dirty = true;
+  document.documentElement.toggleAttribute('data-bas', target < .5);   // sayfanın en başı (Ev 1): logo dev (css html[data-bas])
 }
 addEventListener('scroll', calc, { passive: true });
 addEventListener('resize', () => { resize(); calc(); });
+// logo (sayfanın her yerinde sol üstte) tıklanınca ya da Enter ile sayfanın en başına yumuşakça döner
+const brand = document.querySelector('.brand');
+if (brand) { const home = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; e.preventDefault();
+  if (AKBAS.lenis) AKBAS.lenis.scrollTo(0, { duration: 1.4, force: true }); else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+  brand.addEventListener('click', home); brand.addEventListener('keydown', home); }
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) dirty = true; }).observe(hero);
 
 

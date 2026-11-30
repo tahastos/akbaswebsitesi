@@ -30,7 +30,10 @@
   function layout() {
     const w = poster.clientWidth, narrow = w < 700;
     const pad = Math.round(clamp(w * .03, 16, 40)), gap = narrow ? 8 : 12, W = w - 2 * pad;
-    const count = Math.max(2, Math.floor((W + gap) / (300 + gap))), size = (W - gap * (count - 1)) / count;
+    // kareler iki kat büyük (1 Aralık 2026, kullanıcı "çok küçük oldu" dedi): sütun sayısı yarıya iner, telefonda tek sütun
+    const GK = 2;
+    const base = Math.max(2, Math.floor((W + gap) / (300 + gap))), count = GK > 1 ? Math.max(1, Math.ceil(base / GK)) : base;   // 4→2, 3→2, 2→1 sütun
+    const size = (W - gap * (count - 1)) / count;
     const ps = poster.style;
     ps.setProperty('--pad', pad + 'px'); ps.setProperty('--cell', Math.round(narrow ? W * .45 : clamp(size * .9, 200, 330)) + 'px');
     if (w === laidW) return; laidW = w;
@@ -120,6 +123,14 @@
   const glide = y => { if (AKBAS.lenis) AKBAS.lenis.scrollTo(y, { duration: 1.4, force: true }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
   document.querySelectorAll('a[href="#projeler"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(sec.getBoundingClientRect().top + scrollY + TL() + 2); }));
   document.querySelectorAll('a[href="#hero"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(0); }));
+  // "#iletisim": İletişim bölümü henüz yok; şimdilik sayfanın sonundaki Afiş butonu ("Sıradaki proje sizin eviniz olsun")
+  // ekranın ortasına gelecek şekilde kayar. İletişim bölümü eklenince oraya yönlendir.
+  const cta = sec.querySelector('.gcta');
+  document.querySelectorAll('a[href="#iletisim"]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); if (!cta) return;
+    const r = cta.getBoundingClientRect(), max = document.documentElement.scrollHeight - innerHeight;
+    glide(Math.min(max, r.top + scrollY - (innerHeight - r.height) / 2));
+  }));
   function tick(now) {
     requestAnimationFrame(tick);
     const k = Math.min(4, (now - last) / 16.7); last = now;
