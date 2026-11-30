@@ -192,7 +192,7 @@ html.lenis,html.lenis body{height:auto}
    "arka planda ne varsa kaldır"). Bütün sayfada koyu yeşil zemin (molten.js boyar) üstünde canlı animasyon; bölüm
    renkleri, ızgara çizgileri ve dolgular kalkar. Koyu zeminde okunsun diye yazılar ve çerçeve çizgileri krem.
    .molten sınıfını molten.js ekler. */
-#molten{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#molten,#particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .molten{--ink:var(--krem);--ink2:var(--krem)}
 .molten .stage{background:none;color:var(--krem)!important}
 .molten .psticky:before{display:none}

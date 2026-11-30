@@ -90,11 +90,12 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 
 **4. WhatsApp butonu:** sağ altta her zaman duran yeşil buton (`.wa`).
 
-**5. Hareketli arka plan** (`js/molten.js`, 30 Kasım 2026): bütün sitenin arka planı, React Bits "Molten Metal". Önce deneme sayfasında (`index.html?deneme`) denendi; kullanıcı aynı gün "bu artık asıl sitemiz" dedi, deneme sayfası kaldırıldı. Arka planda başka hiçbir şey yok (ızgara, bölüm zeminleri kalktı; kullanıcı "arka planda ne varsa kaldır" dedi).
+**5. Hareketli arka plan:** bütün sitenin arka planı. **1 Aralık 2026'dan beri Particles "bokeh"** (`js/particles.js`); kullanıcı önceki Molten Metal'i "çok göz yoruyor" dedi, önizlemede Particles'ı beğenip "al" dedi. Arka planda başka hiçbir şey yok (ızgara, bölüm zeminleri kalktı; kullanıcı "arka planda ne varsa kaldır" dedi). Zemin rengi ve saydam bölümler (`.molten` sınıfı) hâlâ `js/molten.js`'ten gelir. Eski Molten Metal (30 Kasım 2026, aşağıdaki maddeler) yalnızca `?arka=molten` adresiyle görünür.
 - Düz WebGL2'ye uyarlandı (shader React Bits'ten; kullanıcı orijinal kodu da gönderdi, birebir aynı). Ayarlar kullanıcının kodundan: scale 7, thickness 1,23, haze ,77, offsetX ,04, opacity ,75, speed ,38. **Renkler kullanıcının gösterdiği görüntüdeki gibi canlı:** nane yeşili #19F59A, sarı #EAB308, en sıcak yer beyaz; koyu mod (lightMode kapalı). Bu, 4 renk kuralının bilinçli bir istisnası (kullanıcı "çok soluk, fotodaki gibi canlı olsun" dedi; önce kurumsal renkler ve açık/orta tonlu zeminler denendi, soluk bulundu).
 - Katmanlar: çok koyu yeşil sayfa zemini (#0B1A14, molten.js boyar) → sabit tuval `#molten` (z-index −1) → bölümler (`.molten` sınıfıyla (molten.js ekler) zeminleri, ızgara ve bölüm renkleri kalkar; yazılar ve çerçeve çizgileri krem). Denenip bırakılan zeminler: krem ("çok açık, kontrast yok"), orta tonlar (adaçayı, gül kurusu, mavi).
 - Fare etkileşimi yok (kullanıcı istedi): iz, tıklama parlaması ve fareye eğilme kapalı. Açılışta 2,4 sn'lik belirme. Çözünürlük en fazla 1,25 kat (hafif kalsın). Ölçüm: ~173 kare/sn, takılma yok.
 - WebGL2 yoksa animasyon çizilmez ama zemin yine aynı koyu yeşil olur.
+- **Particles "bokeh" (şu anki arka plan)** (`js/particles.js`, 1 Aralık 2026; kullanıcı Molten Metal'i "çok göz yoruyor" dedi). React Bits Particles düz WebGL2'ye uyarlandı; ayarlar kullanıcının bağlantısından (260 parça, #ffd9a8 #ff9e7a #ffffff, boy 140, glow ,9, alan derinliği 1,1). Fare etkileşimi kapalı. Varsayılan olarak çalışır; `?arka=molten` verilirse çizmez.
 
 **Henüz yok, eklenince adı burada kesinleşecek:** Hizmetler ve bölgeler, Müşteri yorumları, İletişim bölümü, Alt bilgi (footer). Claude'un önerdiği sıra: Projeler → Hizmetler ve bölgeler → Yorumlar → İletişim ve alt bilgi.
 
