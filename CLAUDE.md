@@ -100,7 +100,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - **Bölgeler Bölümü** (`#bolgeler`): "İstanbul ve Bursa'da yüz yüze, Türkiye genelinde online"; üç sütun: Bursa'da / İstanbul'da özel mobilya ve iç mimarlık, Türkiye geneli online tasarım. Projeler'deki "Nerede çalışıyoruz?" kartı buraya taşındı (kaldırıldı).
 - **SSS Bölümü** (`#sss`, Sık sorulan sorular): "Özel mobilya hakkında merak edilenler"; 7 soru (`<details>`), açılınca yanıt yukarıdan aşağı net kenarla açılır. Yeni soru eklenebilir; yanıtlarda rakam verme.
 - **Alt bilgi** (`footer.altbilgi`): büyük logo, kısa tanıtım, altın WhatsApp butonu; Hizmetler, Bölgeler, Site bağlantı sütunları; en altta © 2026 Akbaş Design. Hakkımızda/Süreç/Projeler bağlantıları perdeli geçişi kullanır (gecis.js), diğerleri yumuşak kayar (bolumler.js). Resmi unvan satırı buraya gelecek (Açık işler'deki hatırlatma).
-- Bölüm başlıkları (`[data-split]`, React Bits "Split Text") ekrana girince harf harf kesik bir kenarın altından çıkar; arama motorları `aria-label`'daki düz başlığı okur.
+- Bölüm başlıkları (`[data-split]`, React Bits "Split Text") ekrana girince harf harf kesik bir kenarın altından çıkar; arama motorları `aria-label`'daki düz başlığı okur. Kelime kutularının üstünde .24em pay var (Ö, Ü, İ, Ç işaretleri kesiliyordu, kullanıcı gördü).
 - Aynı gün anahtar kelime düzeltmeleri: sayfa başlığı "Özel Mobilya ve İç Mimarlık, İstanbul ve Bursa | Akbaş Design" (og:title da); logonun üstündeki satır "Özel mobilya, iç mimarlık ve dekorasyon. İstanbul ve Bursa."; Projeler oda şeridi başlıkları şiirsel ifadeler yerine aranan kelimeler: "Vestiyer ve antre mobilyası", "TV ünitesi ve salon dekorasyonu", "Ölçüye özel mutfak dolabı", "Kahve köşesi ve kiler dolabı", "Gardırop ve giyinme odası".
 
 **4. WhatsApp butonu:** sağ altta her zaman duran yeşil buton (`.wa`).
@@ -111,6 +111,21 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - Fare etkileşimi yok (kullanıcı istedi): iz, tıklama parlaması ve fareye eğilme kapalı. Açılışta 2,4 sn'lik belirme. Çözünürlük en fazla 1,25 kat (hafif kalsın). Ölçüm: ~173 kare/sn, takılma yok.
 - WebGL2 yoksa animasyon çizilmez ama zemin yine aynı koyu yeşil olur.
 - **Particles "bokeh" (şu anki arka plan)** (`js/particles.js`, 1 Aralık 2026; kullanıcı Molten Metal'i "çok göz yoruyor" dedi). React Bits Particles düz WebGL2'ye uyarlandı; ayarlar kullanıcının bağlantısından (260 parça, #ffd9a8 #ff9e7a #ffffff, boy 140, glow ,9, alan derinliği 1,1). Fare etkileşimi kapalı. Varsayılan olarak çalışır; `?arka=molten` verilirse çizmez.
+
+**Arka plan ve renk denemeleri (1 Aralık 2026, karar bekliyor).** Kullanıcı: "bu dördünden biriyle ilerleyeceğiz ama sonra seçeceğim; şimdilik kaydet ama asıl siteye geçirme". Hepsi yalnızca adres parametresiyle çalışır; parametresiz açılışta asıl site (Particles + Zümrüt ve Altın) değişmez.
+- **Kalan adaylar** (kullanıcının açık bıraktığı sekmeler; seçim bunlardan biri olacak):
+  - Mozaik (Holo) · Gümüş ve Şampanya: `?arka=holo&holo=sampanya&tema=14130f,2a2721,cdb88a,f1e7d3`
+  - Mozaik (Holo) · Deri Bordo: `?arka=holo&holo=bordo&tema=1a0a0e,4a0d1c,c9a26b,efe3d3`
+  - İpek (Silk) · Gümüş ve Şampanya: `?arka=silk&renk=sampanya&tema=14130f,2a2721,cdb88a,f1e7d3`
+  - Sıvı Krom · Gümüş ve Şampanya: `?arka=krom&renk=sampanya&tema=14130f,2a2721,cdb88a,f1e7d3`
+  - Jaluzi · Gümüş ve Şampanya: `?arka=jaluzi&renk=sampanya&tema=14130f,2a2721,cdb88a,f1e7d3`
+- `js/holo.js`: React Bits "Holo Mosaic" düz WebGL2 (fare, tıklama dalgası, giriş çevirmesi yok). Renk setleri `?holo=` (gumus, bordo, sampanya, gece, zumrut; her biri zemin + metal + 4 kırılma rengi). Kare boyu 3,5 (kullanıcı "çok küçük, çok fazla" dedi; `&kare=` ile değişir). Parlaklık bir kez kısıldı, sonra kullanıcı "biraz daha parlasın" dedi: intensity ,42, sheen ,6, glitter ,55.
+- `js/arka2.js`: React Bits Silk (ipek), Micro Slats (çıta duvar), Gradient Blinds (jaluzi), Liquid Chrome (sıvı krom) düz WebGL2, tek geçişli ve faresiz. `?arka=silk|cita|jaluzi|krom&renk=sampanya|bordo`. Krom React Bits'ten kısık (öne çıkıyordu).
+- **Okunurluk zemini** (`js/onizleme.js`, parlak arka planlarda kendiliğinden): kullanıcı "yazı yazan her yerde yazıların arkasında zemin olsun ki okunabilsin" dedi. Ev yazıları, Süreç başlığı, Projeler başı, oda şeritleri, bölüm başlıkları, şehir yazıları, SSS, kayan bant, alt bilgi ve kartlar sayfa zemininin %80 opak hâliyle; **logo ve menüye konmaz**. Seçilen arka plan asıl siteye alınırken bu da alınacak.
+- `?tema=` artık style.css'in tamamını okuyup elle yazılmış saydam tonlar dâhil bütün palet renklerini değiştiriyor; açık zeminli paletlerde Hakkımızda kartı yansıması ve Süreç çerçevesinin içi açık yapılıyor.
+- Beğenilmeyenler (tekrar önerme): Instagram videosundaki 3 renkli koyu paletler (Espresso-Yulaf-Adaçayı, Arduvaz-Tebeşir-Turuncu, Simsiyah-Gümüş-Sarı); açık zeminli paletler (Keten ve Ceviz, Taş ve Zeytin, Kum ve Terrakota, Kireç ve Gece Mavisi); Holo'nun gümüş, gece mavisi ve zümrüt setleri; sekmeleri kapatılanlar: İpek Deri Bordo, Çıta (iki renk), Jaluzi Deri Bordo. Krom Deri Bordo sekme sınırı yüzünden hiç gösterilemedi.
+- React Bits'teki 69 arka plan incelendi; uygun bulunanlar yukarıdakiler + Shape Waves (biraz "teknoloji" havası), Gradient Waves, Line Waves, Dark Veil, Plasma, Acid Squares, Pattern Waves. Fareye bağlı, fazla teknolojik ya da gökkuşağı renkli olanlar elendi.
+- **Paylaşım kopyası (arkadaşlara göstermek için):** https://claude.ai/artifact/Kf4ZKX4LBew6djmv3yDQmd ("Stüdyo Önizlemesi"). Claude, gerçek bir şirketin adını ve markasını taşıyan sayfayı claude.ai bağlantısıyla yayınlamıyor; bu yüzden markasız kopya: "Akbaş Design" yerine "Örnek Stüdyo", şirket meta bilgileri ve JSON-LD yok, WhatsApp bağlantıları çalışmıyor, sağ alttaki WhatsApp butonu yok, Chillax fontları sayfaya gömülü (Fontshare yüklenemiyor), altta 5 aday arasında seçici (`#holo-sampanya` gibi adres parçası). Kopya geçici klasörde üretildi, depoda yok; asıl site değişince kendiliğinden güncellenmez. Link özel; paylaşımı kullanıcı sayfanın Paylaş menüsünden açar.
 
 **Henüz yok, eklenince adı burada kesinleşecek:** Müşteri yorumları, İletişim bölümü (gerçek telefon ve adres gelince), ayrı hizmet ve şehir sayfaları (SEO taramasında önerildi). Claude'un önerdiği sıra: Projeler → Hizmetler ve bölgeler → Yorumlar → İletişim ve alt bilgi.
 
@@ -144,6 +159,7 @@ Kullanıcı siteyi anlatırken bu adları kullanır; sen de yanıtlarında aynı
 - `js/process.js`: Süreç Bölümü (kaydırma, Adım şeridi ve altı stüdyo sahnesi). Okunur biçimde yazıldı.
 - `js/gecis.js`: perdeli menü geçişi (menü, logo ve Hakkımızda okundan gidişler).
 - `js/bolumler.js`: SEO bölümlerinin hareketleri (kayan bant, başlıklarda harf harf açılma, SSS açılışı, alt bilgi bağlantıları).
+- `js/holo.js`, `js/arka2.js`: arka plan denemeleri (yalnızca `?arka=` ile çalışır; yukarıdaki "Arka plan ve renk denemeleri" notu).
 - Three.js **r128**, cdnjs'den klasik `<script>` ile yükleniyor. ES module kullanılmıyor, böylece `index.html`'e çift tıklayınca (file://) da çalışıyor. Bu yapıyı bozma.
 - `.claude/serve.ps1` ve `.claude/launch.json`: Node gerektirmeyen PowerShell yerel sunucusu, `http://localhost:5500`. Tarayıcı önizlemesi için "site" adlı yapılandırmayla başlatılıyor.
 - `js/smooth.js`: **yumuşak kaydırma, Lenis 1.1.13** (jsDelivr, klasik `<script>`; 30 Kasım 2026'da kullanıcının paylaştığı "siteyi ucuz göstermeyen üç kütüphane" yazısından deneme olarak eklendi). Fare tekerleğini akıcı kaydırmaya çevirir; dokunmatikte ve "hareketi azalt" ayarında kapalı.
