@@ -212,3 +212,48 @@ html.lenis,html.lenis body{height:auto}
 .hcard,.wa{box-shadow:inset 0 0 0 1px var(--altin)}   /* yeşil kartlar zümrüt zeminde belirgin olsun: ince altın kenar */
 .molten .gwin{border-color:var(--krem)}
 .molten .gposter{background:transparent;color:var(--krem)}
+/* SEO ve erişilebilirlik (1 Aralık 2026): logo başlığın içinde bir bağlantı; adımların açıklamaları (.ptrack) arama
+   motorları ve ekran okuyucular için sayfada durur ama görünmez (eskiden hidden idi, okunmuyordu) */
+.brand a{color:inherit;text-decoration:none;outline:none}
+.brand a:focus-visible{outline:2px solid var(--altin);outline-offset:4px}
+.ptrack{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Hakkımızda kartı (1 Aralık 2026; React Bits "Reflective Card" satin ayarından): Ev Bölümü'nde, ev modelinin solunda.
+   İçinde bulanık, yavaşça kayan bir render yansır, üstünden ara ara ışık geçer; fareyle eğilme yok. Ev Bölümü boyunca açık,
+   Süreç geçişi başlayınca aşağı doğru kapanır (hero.js .kapali, AKBAS.leftPad). Telefonda yer olmadığı için gizli. */
+.hakk{position:absolute;z-index:2;left:clamp(16px,3vw,40px);top:50%;width:clamp(250px,18vw,330px);aspect-ratio:3/4;translate:0 -46%;border-radius:18px;overflow:hidden;color:var(--krem);background:#1a2f29;box-shadow:inset 0 0 0 1px rgba(232,220,196,.22);clip-path:inset(0 0 0 0 round 18px);transition:clip-path .7s cubic-bezier(.65,0,.35,1),translate .7s cubic-bezier(.65,0,.35,1)}
+.hakk.kapali{clip-path:inset(100% 0 0 0 round 18px);translate:0 -40%}
+.hakk-ref{position:absolute;inset:-12%;filter:blur(14px) saturate(.55) brightness(.55);animation:hakkRef 18s ease-in-out infinite alternate}
+.hakk-ref img{width:100%;height:100%;object-fit:cover}
+@keyframes hakkRef{from{transform:translate(-4%,-3%) scale(1.05)}to{transform:translate(4%,3%) scale(1.12)}}
+.hakk-glare{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.4) 50%,transparent 58%);mix-blend-mode:soft-light;animation:hakkGlare 7s ease-in-out infinite;pointer-events:none}
+@keyframes hakkGlare{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.hakk-top,.hakk-body{position:absolute;left:20px;right:20px;z-index:1}
+.hakk-top{top:18px;display:flex;justify-content:space-between;align-items:center;font:600 11px/1 var(--f);letter-spacing:.04em;text-transform:uppercase}
+.hakk-top span{display:flex;align-items:center;gap:6px}
+.hakk-top svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hakk-live b{width:7px;height:7px;border-radius:50%;background:var(--altin)}
+.hakk-body{bottom:20px}
+.hakk-body h2{margin:0;font:700 clamp(24px,2vw,30px)/1 var(--f);letter-spacing:-.01em}
+.hakk-role{margin:6px 0 0;font:500 13px/1.2 var(--f);color:var(--altin)}
+.hakk-text{margin:12px 0 0;font:400 13px/1.45 var(--f)}
+.hakk-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;padding-top:12px;border-top:1px dashed rgba(232,220,196,.35)}
+.hakk-foot small{display:block;font:600 9px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.hakk-foot strong{display:block;margin-top:5px;font:600 11px/1.2 var(--f);letter-spacing:.04em;text-transform:uppercase}
+.hakk-go{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(232,220,196,.12);box-shadow:inset 0 0 0 1px rgba(232,220,196,.3);color:var(--krem);pointer-events:auto}
+.hakk-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.hakk{display:none}}
+@media (prefers-reduced-motion:reduce){.hakk-ref,.hakk-glare{animation:none}}
+
+/* Projeler yazı kartları (.gx.auto.kart, 1 Aralık 2026): oda kartları, "Neden Akbaş Design?" ve "Nerede çalışıyoruz?".
+   Boyları yazıya göre ölçülür (gallery.js .auto). */
+.gx.kart{padding:22px 22px 20px;border-radius:12px;background:rgba(42,107,92,.55);box-shadow:inset 0 0 0 1px rgba(196,154,69,.45)}
+.gx.kart h3{margin:0 0 10px;font:600 13px/1.2 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--altin)}
+.gx.kart p{margin:0 0 10px;font:400 15px/1.55 var(--f)}
+.gx.kart p:last-child{margin:0}
+.gx.kart strong{font-weight:600}
+.kart-liste{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;counter-reset:k}
+.kart-liste li{counter-increment:k;font:400 15px/1.5 var(--f)}
+.kart-liste li:before{content:"0" counter(k);display:block;margin-bottom:4px;font:600 11px/1 var(--f);letter-spacing:.08em;color:var(--altin)}
+.kart-liste strong{display:block;margin-bottom:2px}
+@media (max-width:700px){.gx.kart p,.kart-liste li{font-size:14px}.kart-liste{grid-template-columns:1fr}}

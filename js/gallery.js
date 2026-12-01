@@ -43,7 +43,11 @@
       const span = text && narrow ? count : Math.min(count, +el.dataset.span || 1);
       let col = 0, top = Infinity;   // en kısa sütun grubu (eşitlikte soldaki)
       for (let s = 0; s <= count - span; s++) { let y = 0; for (let k = s; k < s + span; k++) y = Math.max(y, heights[k]); if (y < top - .5) { top = y; col = s; } }
-      const cw = size * span + gap * (span - 1), ch = Math.max(1, cw * ratio(el, narrow));
+      const cw = size * span + gap * (span - 1);
+      // .auto: yazı kartı; yüksekliği içindeki yazıya göre ölçülür (oranla değil), yazı taşmaz
+      let ch;
+      if (el.classList.contains('auto')) { el.style.width = cw.toFixed(1) + 'px'; el.style.height = 'auto'; ch = Math.ceil(el.offsetHeight); }
+      else ch = Math.max(1, cw * ratio(el, narrow));
       for (let k = col; k < col + span; k++) heights[k] = top + ch + gap;
       Object.assign(el.style, { left: (col * (size + gap)).toFixed(1) + 'px', top: top.toFixed(1) + 'px', width: cw.toFixed(1) + 'px', height: ch.toFixed(1) + 'px' });
       el.style.setProperty('--dist', Math.round(60 + Math.min(ch, 280) * .35) + 'px');
@@ -215,4 +219,6 @@
   }, true);
   addEventListener('resize', () => { if (cur >= 0 && !anim) { const r = setImg(cur); draw(r, r, 1); } });
   measure(); apply(yS); requestAnimationFrame(tick);
+  // yazı kartlarının yüksekliği yazı tipine bağlı: font yüklenince grid bir kez yeniden dizilir
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { laidW = 0; layout(); });
 })();

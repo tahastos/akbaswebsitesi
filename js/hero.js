@@ -576,15 +576,17 @@ function placeCamera(t, yawOff, kT) {
   // Evin tamamı her ekranda görünsün (30 Kasım 2026, kullanıcı: "evin alt kısmı tam gözükmüyor"): evin dış hattı ekrana
   // izdüşürülür; üstte %9, altta %11, yanlarda %5 pay kalacak şekilde gerekirse kamera uzaklaşır ve model dikeyde kaydırılır.
   if (cw && ch) {
-    const top = ch * .09, bot = ch * .89, side = cw * .05;
+    // AKBAS.leftPad: solda başka bir şeye (ör. Hakkımızda kartı) bırakılacak boşluk (px); ev onun sağına sığar (yumuşak geçişli: lpS)
+    const top = ch * .09, bot = ch * .89, side = cw * .05, lp = lpS;
     for (let n = 0; n < 2; n++) {
       setPose(tgt, yaw, pitch, dist, ox, oy, FOV);
-      const b = planBox(), sf = Math.min((bot - top) / (b.y1 - b.y0), (cw - 2 * side) / (b.x1 - b.x0));
+      const b = planBox(), sf = Math.min((bot - top) / (b.y1 - b.y0), (cw - 2 * side - lp) / (b.x1 - b.x0));
       if (sf < 1) dist /= sf;
     }
     setPose(tgt, yaw, pitch, dist, ox, oy, FOV);
     const b = planBox();
     if (b.y1 > bot) oy += b.y1 - bot; else if (b.y0 < top) oy -= top - b.y0;   // taşan tarafı içeri al
+    if (b.x0 < side + lp) ox -= side + lp - b.x0;                                // soldaki boşluğa girmesin
   }
   // Transition: swing to the top-down pose that fits the plan's outline exactly inside the frame rectangle
   // process.js publishes (AKBAS.frame), so the dashed frame is drawn on the plan's edge and shrinks together with it.
@@ -623,7 +625,7 @@ function update(t) {
   stage.style.setProperty('--hk', ss(kT, 0, .2).toFixed(3));
   setIdx(Math.min(LAST, Math.round(t)));
 }
-let cur = reduce ? LAST : 0, target = cur, kT = 0, houseHidden = false, dirty = true, visible = true, lastT = performance.now(), slow = 0, cnt = 0, cw = 0, ch = 0;
+let cur = reduce ? LAST : 0, target = cur, kT = 0, houseHidden = false, dirty = true, visible = true, lastT = performance.now(), slow = 0, cnt = 0, cw = 0, ch = 0, lpS = 0;
 function resize(force) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (!force && w === cw && h === ch)) return; cw = w; ch = h;
   R.setSize(w, h, false); aspect = w / h; cam.aspect = aspect;
@@ -644,6 +646,14 @@ if (brand) { const home = e => { if (e.type === 'keydown' && e.key !== 'Enter') 
   if (AKBAS.lenis) AKBAS.lenis.scrollTo(0, { duration: 1.4, force: true }); else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
   brand.addEventListener('click', home); brand.addEventListener('keydown', home); }
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) dirty = true; }).observe(hero);
+// Hakkımızda kartı (.hakk, index.html): Ev Bölümü boyunca açık (kullanıcı: "sahne bitene kadar kaybolmasın"); Süreç geçişi
+// başlayınca (AKBAS.kT ≥ .02) aşağı doğru kapanır. Kart açıkken ev modeli onun sağına sığar (AKBAS.leftPad, placeCamera);
+// kapanınca ev yumuşakça yerine kayar. Telefonda kart gizli.
+const hakk = document.querySelector('.hakk');
+if (hakk) { let was = null; const hk = () => { requestAnimationFrame(hk); const on = innerWidth > 700 && (AKBAS.kT || 0) < .02;
+  if (on !== was) { was = on; hakk.classList.toggle('kapali', !on); }
+  AKBAS.leftPad = on ? hakk.offsetLeft + hakk.offsetWidth + 24 : 0; };
+  requestAnimationFrame(hk); }
 
 
 function frame(now) {
@@ -654,6 +664,7 @@ function frame(now) {
   else if (d !== 0) { cur = target; dirty = true; }
   // transition value comes already smoothed from process.js (AKBAS.kT), so the camera never jumps with the wheel
   const kk = AKBAS.kT !== undefined ? AKBAS.kT : transK(); if (Math.abs(kk - kT) > .0002) { kT = kk; dirty = true; stage.style.setProperty('--hk', ss(kT, 0, .2).toFixed(3)); }   // ev gizliyken de (hızlı menü atlamasında) Ev yazıları ve kartı yarıda kalmasın
+  const lpT = AKBAS.leftPad || 0, dl = lpT - lpS; if (Math.abs(dl) > .5) { lpS += dl * Math.min(1, .12 * k); dirty = true; } else if (dl) { lpS = lpT; dirty = true; }   // soldaki boşluk yumuşakça açılıp kapanır
   // at k .54 the krem curtain has wiped the house out of the frame (process.js KW): from then on
   // the house canvas is hidden and not drawn at all
   const hide = kT >= .54;

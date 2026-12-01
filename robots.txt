@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Site yayına girince: Sitemap: https://ALANADI/sitemap.xml
