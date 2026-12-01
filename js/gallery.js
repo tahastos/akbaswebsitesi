@@ -143,6 +143,7 @@
   document.querySelectorAll('a[href="#hero"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(0); }));
   // "#iletisim": İletişim bölümü henüz yok; şimdilik Projeler başındaki dönen yazılı cümle ve WhatsApp butonu
   // ekranın ortasına gelecek şekilde kayar. İletişim bölümü eklenince oraya yönlendir.
+  AKBAS.projelerY = () => sec.getBoundingClientRect().top + scrollY + TL() + 2;   // pencere tam açık (perdeli menü gidişi kullanır)
   const cta = sec.querySelector('.gbas');
   document.querySelectorAll('a[href="#iletisim"]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); if (!cta) return;
@@ -155,7 +156,7 @@
     const k = Math.min(4, (now - last) / 16.7); last = now;
     const d = yT - yS; if (d === 0) return;
     // geçişin dışında gecikmeye gerek yok (poster normal kayar)
-    if ((yT > TL() && yS > TL()) || (yT < -vh && yS < -vh) || Math.abs(d) < .3) yS = yT; else yS += d * Math.min(1, (AKBAS.lenis ? .6 : .2) * k);
+    if ((yT > TL() && yS > TL()) || (yT < -vh && yS < -vh) || Math.abs(d) < .3 || (AKBAS.snap && now < AKBAS.snap)) yS = yT; else yS += d * Math.min(1, (AKBAS.lenis ? .6 : .2) * k);
     apply(yS);
   }
 

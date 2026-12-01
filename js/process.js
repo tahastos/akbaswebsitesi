@@ -91,6 +91,7 @@ function magnet(raw){const i=Math.floor(raw),t=raw-i;if(i>=N-1)return N-1;
 const STEP_MS=750;
 let lastY=scrollY,dirY=0,softRaf=0,animating=false,idleT=0,prevZone='',held=0,touching=false;
 const stepY=i=>secTop()+TR()+span()*(i/(N-1));
+AKBAS.stepY=stepY;   // adımın sayfa konumu (perdeli menü gidişi kullanır)
 const rawStep=()=>progress()*(N-1);
 function zoneState(){const top=-sec.getBoundingClientRect().top;return top<TR()-1?'above':top>TR()+span()+1?'below':'zone'}
 const lenisJump=y=>{if(AKBAS.lenis)AKBAS.lenis.scrollTo(y,{immediate:true,force:true});else scrollTo(0,y)};
@@ -147,6 +148,7 @@ function placeStrip(p){const fw=stage.offsetWidth,tw=thumbs[0].offsetWidth,gap=M
   thumbs.forEach((t,k)=>{const d=k-p,x=d*(tw+gap)+clamp(d,-1,1)*E-tw/2+Math.sign(d)*off;t.style.transform='translate('+x.toFixed(1)+'px,-50%)'})}
 let lastTick=performance.now();
 function tick(now){requestAnimationFrame(tick);const fk=Math.min(4,(now-lastTick)/16.7);lastTick=now;
+  if(AKBAS.snap&&now<AKBAS.snap){kS=kTarget;if(cur!==target){cur=target;dirty=true}}   // perdeli gidişte (AKBAS.snap) sahne beklemeden yerine geçer
   const dk=kTarget-kS;if(Math.abs(dk)>.0004)kS+=dk*Math.min(1,(AKBAS.lenis?.3:.1)*fk);else kS=kTarget;applyK(kS);   // geçiş yumuşak izler
   const d=target-cur;if(Math.abs(d)>.0005){cur+=d*.12;dirty=true}else if(d!==0){cur=target;dirty=true}
   if(dirty)placeStrip(cur)}
