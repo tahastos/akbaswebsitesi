@@ -1,7 +1,7 @@
-/* 3. Projeler Bölümü (#projeler): masonry grid (React Bits "Masonry"dan uyarlandı). Kaydırmalı gösteri yok; sayfa normal kayar.
-   Bordo zemin üstünde eşit genişlikte sütunlar; her render kendi oranında (kırpılmaz) en kısa sütuna yerleşir. Yazı
-   hücreleri sırayla araya girer (data-span, data-r; telefonda data-rm). Parçalar ekrana girince sırayla aşağıdan yaylanarak
-   gelir ve alttan açılır (solma yok). Render tıklanınca büyüyerek açılır (Proje penceresi), Kapat ile kapanır.
+/* 3. Projeler Bölümü (#projeler): düzgün grid (1 Aralık 2026). Kaydırmalı gösteri yok; sayfa normal kayar.
+   Başta dönen yazılı cümle ve WhatsApp butonu; sonra her oda için tam genişlikte bir oda şeridi ve altında renderler eşit
+   karelerde yan yana (CSS grid). Renderler ekrana girince sırayla aşağıdan yaylanarak gelir ve alttan açılır (solma yok).
+   Render tıklanınca büyüyerek açılır (Proje penceresi), Kapat ile kapanır.
 
    Süreç → Projeler geçişi (ekranın T katı kaydırma, ORYZO'daki büyüyen çerçeveden uyarlandı):
      s 0–.40   Süreç başlığı, Adım şeridi ve ipucu sola kayıp çıkar, Süreç kartı aşağı iner (--out)
@@ -19,40 +19,54 @@
   const sm = x => x * x * x * (x * (x * 6 - 15) + 10);   // smootherstep
   const T = .4;                                           // geçiş uzunluğu (ekran katı; 30 Kasım 2026: ,8 → ,4, kullanıcı kısaltmak istedi)
 
-  // ---- grid yerleşimi: masonry (React Bits "Masonry" bileşeninden uyarlandı, 30 Kasım 2026) ----
-  // Sütunlar eşit genişlikte (~300 px hedef; geniş ekranda 4, dar ekranda 2). Her parça sırayla en kısa sütuna yerleşir;
-  // render kendi oranında, kırpılmadan (yükseklik = genişlik × oran). Yazı hücrelerinin oranı data-r (yükseklik/genişlik),
-  // genişliği data-span sütun; telefonda (2 sütun) yazılar tam genişlik ve data-rm oranında.
-  const ratio = (el, narrow) => el.classList.contains('gt')
-    ? el.querySelector('img').getAttribute('height') / el.querySelector('img').getAttribute('width')
-    : +((narrow && el.dataset.rm) || el.dataset.r) || .5;
-  let laidW = 0;
+  // ---- grid yerleşimi: düzgün grid (1 Aralık 2026; önceki masonry "karmakarışık" bulundu) ----
+  // Sütunları CSS grid kurar (3 / 2 / 1). Burada yalnızca kenar payı ayarlanır ve her oda grubunun son satırı yarım
+  // kalmasın diye bazı renderler iki sütun genişliğinde yapılır (.w2): 3 sütunda 1 eksikte ilk render, 2 eksikte ilk ve
+  // son render; 2 sütunda tek sayılı grupta ilk render. Telefonda (1 sütun) hiçbiri.
+  const groups = []; { let g = null; items.forEach(el => { if (el.classList.contains('gt')) { if (!g) groups.push(g = []); g.push(el); } else g = null; }); }
+  let laidW = 0, lastCols = 0;
   function layout() {
-    const w = poster.clientWidth, narrow = w < 700;
-    const pad = Math.round(clamp(w * .03, 16, 40)), gap = narrow ? 8 : 12, W = w - 2 * pad;
-    // kareler iki kat büyük (1 Aralık 2026, kullanıcı "çok küçük oldu" dedi): sütun sayısı yarıya iner, telefonda tek sütun
-    const GK = 2;
-    const base = Math.max(2, Math.floor((W + gap) / (300 + gap))), count = GK > 1 ? Math.max(1, Math.ceil(base / GK)) : base;   // 4→2, 3→2, 2→1 sütun
-    const size = (W - gap * (count - 1)) / count;
-    const ps = poster.style;
-    ps.setProperty('--pad', pad + 'px'); ps.setProperty('--cell', Math.round(narrow ? W * .45 : clamp(size * .9, 200, 330)) + 'px');
+    const w = poster.clientWidth;
+    poster.style.setProperty('--pad', Math.round(clamp(w * .03, 16, 40)) + 'px');
     if (w === laidW) return; laidW = w;
-    const heights = new Array(count).fill(0);
-    items.forEach(el => {
-      const text = !el.classList.contains('gt');
-      const span = text && narrow ? count : Math.min(count, +el.dataset.span || 1);
-      let col = 0, top = Infinity;   // en kısa sütun grubu (eşitlikte soldaki)
-      for (let s = 0; s <= count - span; s++) { let y = 0; for (let k = s; k < s + span; k++) y = Math.max(y, heights[k]); if (y < top - .5) { top = y; col = s; } }
-      const cw = size * span + gap * (span - 1);
-      // .auto: yazı kartı; yüksekliği içindeki yazıya göre ölçülür (oranla değil), yazı taşmaz
-      let ch;
-      if (el.classList.contains('auto')) { el.style.width = cw.toFixed(1) + 'px'; el.style.height = 'auto'; ch = Math.ceil(el.offsetHeight); }
-      else ch = Math.max(1, cw * ratio(el, narrow));
-      for (let k = col; k < col + span; k++) heights[k] = top + ch + gap;
-      Object.assign(el.style, { left: (col * (size + gap)).toFixed(1) + 'px', top: top.toFixed(1) + 'px', width: cw.toFixed(1) + 'px', height: ch.toFixed(1) + 'px' });
-      el.style.setProperty('--dist', Math.round(60 + Math.min(ch, 280) * .35) + 'px');
-    });
-    grid.style.height = Math.round(Math.max(...heights) - gap) + 'px';
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length; if (cols === lastCols) return; lastCols = cols;
+    items.forEach(el => el.classList.remove('w2'));
+    if (cols > 1) groups.forEach(g => { const r = g.length % cols; if (!r) return;
+      g[0].classList.add('w2'); if (cols - r === 2) g[g.length - 1].classList.add('w2'); });
+  }
+
+  // ---- dönen yazı (Projeler başı; React Bits "Rotating Text", slide + highlight ayarından, 1 Aralık 2026) ----
+  // "Sıradaki proje sizin [salonunuz] olsun.": kelime altın bir blok içinde değişir; harfler sondan başa doğru yukarı
+  // çıkar, yenileri alttan gelir (solma yok); blok yeni kelimenin genişliğine kayarak uyar. Yeni kelime eskisi tam
+  // çıkmadan başlar (blok boş kalmasın). Ekranda değilken durur; "hareketi azalt" ayarında kelimeler hareketsiz değişir.
+  // Arama motorları ve ekran okuyucular .rot-sr içindeki düz kelimeyi okur.
+  const rot = sec.querySelector('.rot');
+  if (rot) {
+    const words = ['eviniz', 'salonunuz', 'mutfağınız', 'yatak odanız', 'antreniz'];
+    const wrap = rot.querySelector('.rot-w'), sr = sec.querySelector('.rot-sr'), ST = 25, MOVE = 420;
+    const build = (word, enter) => { wrap.innerHTML = ''; [...word].forEach((ch, i) => {
+      const s = document.createElement('i'); s.textContent = ch === ' ' ? ' ' : ch;
+      if (enter) { s.style.transform = 'translateY(110%)'; s.style.transitionDelay = (i * ST) + 'ms'; }
+      wrap.appendChild(s); }); };
+    const fit = () => { rot.style.width = wrap.scrollWidth + 'px'; };
+    let n = 0, seen = false;
+    build(words[0]); requestAnimationFrame(fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(rot);
+    setInterval(() => {
+      if (!seen || document.hidden) return;
+      n = (n + 1) % words.length; const word = words[n]; sr.textContent = word;
+      if (reduce) { build(word); fit(); return; }
+      const old = [...wrap.children], L = old.length;
+      old.forEach((s, i) => { s.style.transitionDelay = ((L - 1 - i) * ST) + 'ms'; s.style.transform = 'translateY(-110%)'; });
+      setTimeout(() => {
+        build(word, true); fit();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const nw = [...wrap.children], M = nw.length;
+          nw.forEach((s, i) => { s.style.transitionDelay = ((M - 1 - i) * ST) + 'ms'; s.style.transform = ''; });
+        }));
+      }, Math.round((MOVE + L * ST) * .6));
+    }, 2600);
   }
 
   // ---- giriş hareketi: ekrana giren parçalar sırayla (50 ms arayla) aşağıdan yaylanarak yerine oturur ve
@@ -127,13 +141,14 @@
   const glide = y => { if (AKBAS.lenis) AKBAS.lenis.scrollTo(y, { duration: 1.4, force: true }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
   document.querySelectorAll('a[href="#projeler"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(sec.getBoundingClientRect().top + scrollY + TL() + 2); }));
   document.querySelectorAll('a[href="#hero"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); glide(0); }));
-  // "#iletisim": İletişim bölümü henüz yok; şimdilik sayfanın sonundaki Afiş butonu ("Sıradaki proje sizin eviniz olsun")
+  // "#iletisim": İletişim bölümü henüz yok; şimdilik Projeler başındaki dönen yazılı cümle ve WhatsApp butonu
   // ekranın ortasına gelecek şekilde kayar. İletişim bölümü eklenince oraya yönlendir.
-  const cta = sec.querySelector('.gcta');
+  const cta = sec.querySelector('.gbas');
   document.querySelectorAll('a[href="#iletisim"]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); if (!cta) return;
     const r = cta.getBoundingClientRect(), max = document.documentElement.scrollHeight - innerHeight;
-    glide(Math.min(max, r.top + scrollY - (innerHeight - r.height) / 2));
+    const open = sec.getBoundingClientRect().top + scrollY + TL() + 2;   // pencere tam açılmadan durmasın
+    glide(Math.min(max, Math.max(open, r.top + scrollY - (innerHeight - r.height) / 2)));
   }));
   function tick(now) {
     requestAnimationFrame(tick);
