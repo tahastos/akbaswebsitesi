@@ -39,7 +39,7 @@
     }, 470);
   };
   document.addEventListener('click', e => {
-    const a = e.target.closest('.menu a, .brand, .hakk-go'); if (!a) return;
+    const a = e.target.closest('.menu a, .brand, .hakk-go, .altbilgi nav a'); if (!a) return;
     git(e, a.matches('.brand') ? '#hero' : a.getAttribute('href'));
   }, true);   // klavyeyle (Tab + Enter) bağlantıya basmak da bir click olayı üretir
 })();
